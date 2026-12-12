@@ -1,4 +1,6 @@
 import { lazy, Suspense, useLayoutEffect, useRef } from 'react'
+import { ArrowClockwise } from '@phosphor-icons/react'
+import { Button } from '@/components/ui/button'
 import type { ChatTurn } from '../types'
 
 const MarkdownAnswer = lazy(() => import('./MarkdownAnswer'))
@@ -70,7 +72,10 @@ export function Transcript({ turns, onRetry }: TranscriptProps) {
                       </div>
                     ) : <span role="status">已停止生成</span>}
                     {index === turns.length - 1 && (
-                      <button type="button" onClick={() => onRetry(question)}>重试</button>
+                      <Button className="retry-button" type="button" variant="secondary" onClick={() => onRetry(question)}>
+                        <ArrowClockwise aria-hidden="true" />
+                        重试
+                      </Button>
                     )}
                   </div>
                 )}

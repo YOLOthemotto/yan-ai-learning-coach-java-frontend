@@ -1,4 +1,9 @@
+import { useLayoutEffect } from 'react'
 import type { FormEvent, KeyboardEvent, RefObject } from 'react'
+import { ArrowUp, Stop } from '@phosphor-icons/react'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { Textarea } from '@/components/ui/textarea'
 
 interface PromptComposerProps {
   value: string
@@ -10,6 +15,17 @@ interface PromptComposerProps {
 }
 
 export function PromptComposer({ value, busy, onChange, onSubmit, onStop, textareaRef }: PromptComposerProps) {
+  useLayoutEffect(() => {
+    const textarea = textareaRef.current
+    if (!textarea) return
+
+    // 保持单行紧凑起始高度，内容增加时再长高，达到上限后在输入框内滚动。
+    textarea.style.height = '0px'
+    const maxHeight = 120
+    textarea.style.height = `${Math.min(textarea.scrollHeight, maxHeight)}px`
+    textarea.style.overflowY = textarea.scrollHeight > maxHeight ? 'auto' : 'hidden'
+  }, [textareaRef, value])
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!busy) onSubmit()
@@ -24,39 +40,39 @@ export function PromptComposer({ value, busy, onChange, onSubmit, onStop, textar
   }
 
   return (
-    <form className="composer" onSubmit={handleSubmit}>
-      <label className="sr-only" htmlFor="chat-prompt">输入你的学习问题</label>
-      <textarea
-        ref={textareaRef}
-        id="chat-prompt"
-        name="message"
-        rows={2}
-        maxLength={4000}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        onKeyDown={handleKeyDown}
-        placeholder={busy ? '正在回答当前问题……' : '问一个问题，开始拆解……'}
-        disabled={busy}
-        aria-describedby="composer-hint"
-      />
-      <div className="composer-tools">
-        <span id="composer-hint">Enter 发送 · Shift + Enter 换行</span>
-        {busy ? (
-          <button key="stop" className="send-button" type="button" onClick={onStop}>
-            停止生成
-            <svg aria-hidden="true" viewBox="0 0 20 20">
-              <rect x="5" y="5" width="10" height="10" fill="currentColor" />
-            </svg>
-          </button>
-        ) : (
-          <button key="send" className="send-button" type="submit" disabled={!value.trim()}>
-            发送问题
-            <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
-              <path d="M3.5 10h12m-5-5 5 5-5 5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
-        )}
-      </div>
-    </form>
+    <Card className="composer-card">
+      <form className="composer" onSubmit={handleSubmit}>
+        <label className="sr-only" htmlFor="chat-prompt">输入你的学习问题</label>
+        <CardContent className="composer-content">
+          <Textarea
+            ref={textareaRef}
+            id="chat-prompt"
+            name="message"
+            rows={1}
+            maxLength={4000}
+            value={value}
+            onChange={(event) => onChange(event.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder={busy ? '正在回答当前问题……' : '问一个问题，开始拆解……'}
+            disabled={busy}
+            aria-describedby="composer-hint"
+            className="composer-textarea"
+          />
+          <div className="composer-tools">
+            <span id="composer-hint">Enter 发送 · Shift + Enter 换行</span>
+            {busy ? (
+              <Button className="send-button stop-button" key="stop" type="button" onClick={onStop}>
+                <Stop aria-hidden="true" weight="fill" />
+                停止
+              </Button>
+            ) : (
+              <Button className="send-button" key="send" type="submit" disabled={!value.trim()} aria-label="发送问题">
+                <ArrowUp aria-hidden="true" weight="bold" />
+              </Button>
+            )}
+          </div>
+        </CardContent>
+      </form>
+    </Card>
   )
 }
