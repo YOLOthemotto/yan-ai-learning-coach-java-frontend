@@ -1,43 +1,107 @@
-import type { ApiProblem, ChatResponse } from '../types'
+import { EventSourceParserStream } from 'eventsource-parser/stream'
 
-const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '')
+const apiBaseUrl = (import.meta.env?.VITE_API_BASE_URL || '/api').replace(/\/$/, '')
 
 export class ChatApiError extends Error {
   readonly requestId?: string
+  readonly code?: number
 
-  constructor(message: string, requestId?: string) {
+  constructor(message: string, requestId?: string, code?: number) {
     super(message)
     this.name = 'ChatApiError'
     this.requestId = requestId
+    this.code = code
   }
 }
 
-export async function sendChatMessage(message: string): Promise<ChatResponse> {
-  let response: Response
+function problemError(payload: unknown, fallback: string, requestId?: string) {
+  const problem = payload && typeof payload === 'object' ? payload : {}
+  return new ChatApiError(
+    'detail' in problem && typeof problem.detail === 'string' && problem.detail.trim() ? problem.detail : fallback,
+    'requestId' in problem && typeof problem.requestId === 'string' ? problem.requestId : requestId,
+    'code' in problem && typeof problem.code === 'number' ? problem.code : undefined,
+  )
+}
 
+export async function streamChatMessage(
+  message: string,
+  signal: AbortSignal,
+  onDelta: (content: string) => void,
+) {
+  let response: Response
   try {
-    response = await fetch(`${apiBaseUrl}/v1/chat`, {
+    response = await fetch(`${apiBaseUrl}/v1/chat/stream`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'text/event-stream, application/problem+json',
+      },
       body: JSON.stringify({ message }),
+      signal,
     })
   } catch {
+    signal.throwIfAborted()
     throw new ChatApiError('无法连接学习教练服务，请确认 Java 后端已启动。')
   }
 
-  const payload = await response.json().catch(() => null) as ChatResponse | ApiProblem | null
+  signal.throwIfAborted()
   if (!response.ok) {
-    const problem = payload as ApiProblem | null
-    throw new ChatApiError(
-      problem?.detail || '这次提问没有发送成功，请稍后重试。',
-      problem?.requestId,
-    )
+    const problem: unknown = await response.json().catch(() => null)
+    signal.throwIfAborted()
+    throw problemError(problem, `提问失败（HTTP ${response.status}），请稍后重试。`)
+  }
+  if (!response.body || response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase() !== 'text/event-stream') {
+    void response.body?.cancel().catch(() => {})
+    throw new ChatApiError('服务没有返回回答流，请稍后重试。')
   }
 
-  const result = payload as ChatResponse | null
-  if (!result?.message?.content) {
-    throw new ChatApiError('服务返回了无法识别的回答格式，请稍后重试。', result?.requestId)
-  }
+  // 字符和 SSE 事件都可能跨网络分块，先连续解码，再按空行分帧。
+  const reader = response.body
+    .pipeThrough(new TextDecoderStream('utf-8', { fatal: true }), { signal })
+    .pipeThrough(new EventSourceParserStream({ onError: 'terminate' }))
+    .getReader()
+  let requestId: string | undefined
+  let hasContent = false
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      // 停止时队列中可能已有完整事件，不能再交给界面。
+      signal.throwIfAborted()
+      if (done) throw new ChatApiError('连接提前结束，回答不完整。请重试。', requestId)
 
-  return result
+      const payload: unknown = JSON.parse(value.data)
+      if (!payload || typeof payload !== 'object') throw new SyntaxError()
+      switch (value.event) {
+        case 'message_start':
+          if (requestId || !('requestId' in payload) || typeof payload.requestId !== 'string' || !payload.requestId.trim()) {
+            throw new SyntaxError()
+          }
+          requestId = payload.requestId
+          break
+        case 'message_delta':
+          if (!requestId || !('content' in payload) || typeof payload.content !== 'string') throw new SyntaxError()
+          hasContent ||= Boolean(payload.content.trim())
+          onDelta(payload.content)
+          break
+        case 'message_completed':
+          if (!requestId || !('finishReason' in payload) || payload.finishReason !== 'stop') throw new SyntaxError()
+          if (!hasContent) throw new ChatApiError('没有收到回答内容，请重试。', requestId)
+          return
+        case 'message_error':
+          throw problemError(payload, '生成回答时发生错误，请重试。', requestId)
+        default:
+          throw new SyntaxError()
+      }
+    }
+  } catch (cause) {
+    signal.throwIfAborted()
+    if (cause instanceof ChatApiError) throw cause
+    throw new ChatApiError(cause instanceof SyntaxError
+      ? '回答流格式异常，请重试。'
+      : '接收回答时连接中断，请重试。', requestId)
+  } finally {
+    // 收到终止事件即可结束，不等待服务端关闭 HTTP 连接。
+    void reader.cancel().catch(() => {})
+    reader.releaseLock()
+  }
 }

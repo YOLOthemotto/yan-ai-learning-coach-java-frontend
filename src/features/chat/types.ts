@@ -1,20 +1,9 @@
-export type ChatRole = 'user' | 'assistant'
+import type { ChatApiError } from './api/chatApi'
 
-export interface ChatEntry {
+export interface ChatTurn {
   id: string
-  role: ChatRole
-  content: string
-}
-
-export interface ChatResponse {
-  requestId: string
-  message: {
-    role: 'assistant'
-    content: string
-  }
-}
-
-export interface ApiProblem {
-  detail?: string
-  requestId?: string
+  question: string
+  answer: string
+  status: 'streaming' | 'completed' | 'stopped' | 'failed'
+  error?: ChatApiError
 }

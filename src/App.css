@@ -332,7 +332,12 @@
   flex: 1;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scroll-behavior: smooth;
+  overflow-anchor: none;
+}
+
+.transcript:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
 }
 
 .transcript-entry {
@@ -376,13 +381,17 @@
   color: var(--ink);
   font-size: 15px;
   line-height: 1.8;
-  white-space: pre-wrap;
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 
+.user .entry-content,
+.plain-answer {
+  white-space: pre-wrap;
+}
+
 .thinking-state {
-  min-height: 68px;
-  margin-left: 132px;
+  min-height: 27px;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -418,13 +427,22 @@
   to { transform: translateY(-2px); opacity: 1; }
 }
 
-.error-state {
-  margin: 18px 0 0 132px;
-  padding: 13px 0;
+.markdown + * {
+  margin-top: 16px;
+}
+
+.error-state,
+.stopped-state {
+  padding-top: 8px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 16px;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.error-state {
   border-top: 1px solid #bd8175;
   color: var(--danger);
 }
@@ -440,26 +458,25 @@
   line-height: 1.55;
 }
 
-.error-state button {
+:is(.error-state, .stopped-state) button {
   min-height: 36px;
   padding: 0 12px;
   flex: 0 0 auto;
-  border: 1px solid var(--danger);
+  border: 1px solid currentColor;
   border-radius: 0;
-  color: var(--danger);
+  color: inherit;
   background: var(--paper);
   font-size: 12px;
   cursor: pointer;
 }
 
-.error-state button:hover:not(:disabled) {
+:is(.error-state, .stopped-state) button:hover {
   color: #fff;
   background: var(--danger);
 }
 
-.error-state button:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
+.stopped-state button:hover {
+  background: var(--ink-soft);
 }
 
 @media (max-height: 760px) and (min-width: 721px) {
@@ -566,7 +583,7 @@
   }
 
   .transcript-entry {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     row-gap: 10px;
     padding: 18px 0 22px;
   }
@@ -583,12 +600,7 @@
   }
 
   .entry-content {
-    font-size: 14px;
-  }
-
-  .thinking-state,
-  .error-state {
-    margin-left: 0;
+    font-size: 16px;
   }
 
   .composer {
@@ -597,7 +609,7 @@
 
   .composer textarea {
     min-height: 54px;
-    font-size: 14px;
+    font-size: 16px;
   }
 
   .composer-tools > span {
@@ -636,4 +648,106 @@
   .send-button {
     min-width: 96px;
   }
+}
+
+.markdown :where(p, pre, ul, ol, blockquote, .table-scroll) {
+  margin: 0.85em 0;
+}
+
+.markdown :where(h1, h2, h3, h4, h5, h6) {
+  margin: 1.5em 0 0.5em;
+  font-size: 1.08em;
+  line-height: 1.45;
+}
+
+.markdown :is(h1, h2) {
+  font-size: 1.25em;
+}
+
+.markdown > :first-child {
+  margin-top: 0;
+}
+
+.markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown :where(ul, ol) {
+  padding-inline-start: 1.6em;
+}
+
+.markdown li::marker {
+  color: var(--signal-dark);
+}
+
+.markdown blockquote {
+  padding-inline-start: 1em;
+  border-inline-start: 1px solid var(--ink-muted);
+  color: var(--ink-soft);
+}
+
+.markdown a {
+  color: var(--focus);
+  text-underline-offset: 0.18em;
+}
+
+.markdown code {
+  font: 0.92em/1.65 ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+
+.markdown :not(pre) > code {
+  padding: 0.1em 0.26em;
+  background: var(--paper-edge);
+}
+
+.markdown pre,
+.table-scroll {
+  overflow-x: auto;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+}
+
+.markdown pre {
+  padding: 14px 16px;
+  tab-size: 4;
+  font-size: inherit;
+}
+
+.markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95em;
+  overflow-wrap: normal;
+  text-align: start;
+}
+
+.markdown :where(th, td) {
+  padding: 7px 12px;
+  vertical-align: top;
+  text-align: inherit;
+  min-width: 6em;
+}
+
+.markdown th {
+  background: var(--paper-edge);
+}
+
+.markdown :where(td, th + th) {
+  border: 1px solid var(--rule);
+}
+
+.hljs-keyword, .hljs-literal, .hljs-attr, .hljs-meta {
+  color: var(--signal-dark);
+}
+
+.hljs-title, .hljs-number, .hljs-type, .hljs-built_in {
+  color: var(--focus);
+}
+
+.hljs-comment, .hljs-quote {
+  color: var(--ink-muted);
+}
+
+.hljs-string, .hljs-regexp, .hljs-symbol {
+  color: #216346;
 }

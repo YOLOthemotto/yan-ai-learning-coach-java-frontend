@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
-import { ChatApiError, sendChatMessage } from '../api/chatApi'
-import type { ChatEntry } from '../types'
+import { useRef, useState } from 'react'
+import { useChat } from '../useChat'
+import { Transcript } from './Transcript'
 import { PromptComposer } from './PromptComposer'
 
 const suggestedQuestions = [
@@ -11,54 +11,13 @@ const suggestedQuestions = [
 
 export function ChatWorkspace() {
   const [draft, setDraft] = useState('')
-  const [messages, setMessages] = useState<ChatEntry[]>([])
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<ChatApiError | null>(null)
-  const [failedQuestion, setFailedQuestion] = useState<string | null>(null)
-  const transcriptEndRef = useRef<HTMLDivElement>(null)
+  const { turns, ask, busy, stop } = useChat()
   const composerRef = useRef<HTMLTextAreaElement>(null)
 
-  useEffect(() => {
-    transcriptEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
-  }, [messages, busy, error])
-
-  async function requestAnswer(question: string) {
-    setBusy(true)
-    setError(null)
-    setFailedQuestion(null)
-
-    try {
-      const response = await sendChatMessage(question)
-      setMessages((current) => [
-        ...current,
-        { id: crypto.randomUUID(), role: 'assistant', content: response.message.content },
-      ])
-    } catch (cause) {
-      const requestError = cause instanceof ChatApiError
-        ? cause
-        : new ChatApiError('发生了意外错误，请稍后重试。')
-      setError(requestError)
-      setFailedQuestion(question)
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  function submitQuestion(question = draft) {
-    const trimmedQuestion = question.trim()
-    if (!trimmedQuestion || busy) return
-
-    // 阶段一的对话只保存在当前页面；API 仅收到本次问题，刷新后记录会清空。
-    setMessages((current) => [
-      ...current,
-      { id: crypto.randomUUID(), role: 'user', content: trimmedQuestion },
-    ])
+  function submitQuestion() {
+    if (!draft.trim() || busy) return
+    void ask(draft.trim())
     setDraft('')
-    void requestAnswer(trimmedQuestion)
-  }
-
-  function retryQuestion() {
-    if (failedQuestion && !busy) void requestAnswer(failedQuestion)
   }
 
   function chooseSuggestion(question: string) {
@@ -87,9 +46,9 @@ export function ChatWorkspace() {
         </div>
       </header>
 
-      <main className={`workspace${messages.length > 0 ? ' has-messages' : ''}`}>
+      <main className={`workspace${turns.length > 0 ? ' has-messages' : ''}`}>
         <section className="conversation-stage" aria-label="学习问答">
-          {messages.length === 0 ? (
+          {turns.length === 0 ? (
             <div className="welcome-sheet">
               <div className="sheet-index" aria-hidden="true">
                 <span className="index-rule" />
@@ -115,37 +74,11 @@ export function ChatWorkspace() {
               </div>
             </div>
           ) : (
-            <div className="transcript" aria-live="polite" aria-relevant="additions text">
-              {messages.map((message) => (
-                <article className={`transcript-entry ${message.role}`} key={message.id}>
-                  <div className="entry-label">
-                    <span className="entry-mark" aria-hidden="true">{message.role === 'user' ? '问' : '答'}</span>
-                    <span>{message.role === 'user' ? '你的问题' : '学习教练'}</span>
-                  </div>
-                  <p className="entry-content">{message.content}</p>
-                </article>
-              ))}
-              {busy && (
-                <div className="thinking-state" role="status">
-                  <span className="thinking-mark" aria-hidden="true"><i /><i /><i /></span>
-                  <span>正在整理思路</span>
-                </div>
-              )}
-              {error && (
-                <div className="error-state" role="alert">
-                  <div>
-                    <strong>这次回答没有完成</strong>
-                    <p>{error.message}{error.requestId ? `（请求编号：${error.requestId}）` : ''}</p>
-                  </div>
-                  <button type="button" onClick={retryQuestion} disabled={busy}>重试</button>
-                </div>
-              )}
-              <div ref={transcriptEndRef} />
-            </div>
+            <Transcript turns={turns} onRetry={(question) => void ask(question, true)} />
           )}
         </section>
 
-        {messages.length === 0 && (
+        {turns.length === 0 && (
           <p className="privacy-note">对话只在本页暂存；每次提问独立发送，刷新后记录清空。</p>
         )}
 
@@ -154,7 +87,8 @@ export function ChatWorkspace() {
             value={draft}
             busy={busy}
             onChange={setDraft}
-            onSubmit={() => submitQuestion()}
+            onSubmit={submitQuestion}
+            onStop={stop}
             textareaRef={composerRef}
           />
           <span className="dock-caption">YAN / STUDY SESSION</span>
