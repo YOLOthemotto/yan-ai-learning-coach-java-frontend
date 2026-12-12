@@ -1,32 +1,27 @@
-# React + TypeScript + Vite
+# Yan AI 学习教练（Java 前端）
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+独立的 React + TypeScript + Vite 前端项目，对接 `yan-ai-agent` Spring Boot 后端。前端不保存模型密钥，也不与 Python 版共用源码或环境配置。
 
-Currently, two official plugins are available:
+## 本地运行
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+1. 启动 Java 后端（默认端口 `8123`，应用 context path 为 `/api`）。
+2. 复制 `.env.example` 为 `.env.local`，按需修改 `API_PROXY_TARGET`。
+3. 安装并启动前端：
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Vite 使用独立端口 `5174`，并将 `/api` 请求代理到 Spring Boot。浏览器端的 `VITE_API_BASE_URL` 默认为 `/api`。
+
+## 常用命令
+
+```bash
+npm run dev
+npm run lint
+npm run build
+npm run preview
+```
+
+阶段一仅提供当前页面内的即时问答；刷新页面后，临时对话记录会清空。每次请求只发送当前问题，不包含历史记录。

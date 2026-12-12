@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-12T14:20:43+08:00",
+  "title": "Design System: Yan AI Learning Coach",
+  "extensions": {
+    "colorMeta": {
+      "paper": { "role": "neutral", "displayName": "Instrument Paper", "canonical": "#fbfcfc", "tonalRamp": ["#17191a", "#343738", "#505455", "#6c7071", "#888c8d", "#a5a8a9", "#c1c4c5", "#dee0e1"] },
+      "canvas": { "role": "neutral", "displayName": "Cool Canvas", "canonical": "#f0f4f5", "tonalRamp": ["#181a1b", "#353839", "#525657", "#6f7374", "#8c9091", "#a9adae", "#c6caca", "#e3e7e8"] },
+      "paper-edge": { "role": "neutral", "displayName": "Paper Edge", "canonical": "#e0e7e9", "tonalRamp": ["#171819", "#343637", "#515354", "#6e7071", "#8b8d8e", "#a8aaab", "#c5c7c8", "#e2e4e5"] },
+      "ink": { "role": "neutral", "displayName": "Dark Ink", "canonical": "#1b2c35", "tonalRamp": ["#121719", "#293033", "#41484b", "#596063", "#71787b", "#899093", "#a1a8ab", "#b9c0c3"] },
+      "ink-soft": { "role": "neutral", "displayName": "Soft Ink", "canonical": "#475b64", "tonalRamp": ["#171b1d", "#303639", "#494f52", "#62686b", "#7b8184", "#949a9d", "#adb3b6", "#c6cccf"] },
+      "ink-muted": { "role": "neutral", "displayName": "Muted Ink", "canonical": "#5d7179", "tonalRamp": ["#1b1f20", "#35393a", "#4f5354", "#696d6e", "#838788", "#9da1a2", "#b7bbbc", "#d1d5d6"] },
+      "rule": { "role": "neutral", "displayName": "Fine Rule", "canonical": "#d7e0e2", "tonalRamp": ["#171819", "#343637", "#515354", "#6e7071", "#8b8d8e", "#a8aaab", "#c5c7c8", "#e2e4e5"] },
+      "signal": { "role": "primary", "displayName": "Signal Orange", "canonical": "#c84b2f", "tonalRamp": ["#241a19", "#45302c", "#664641", "#875c55", "#a87269", "#c9887d", "#e99e91", "#ffb5a5"] },
+      "signal-dark": { "role": "primary", "displayName": "Signal Orange Dark", "canonical": "#9d361f", "tonalRamp": ["#1c1715", "#382b27", "#543f39", "#70534b", "#8c675d", "#a87b6f", "#c48f81", "#e0a393"] },
+      "signal-wash": { "role": "neutral", "displayName": "Signal Wash", "canonical": "#f8eae5", "tonalRamp": ["#1c1715", "#38302d", "#544945", "#70615d", "#8c7975", "#a8918c", "#c4a9a4", "#e0c1bb"] },
+      "focus": { "role": "secondary", "displayName": "Cool Focus Blue", "canonical": "#145c78", "tonalRamp": ["#12181b", "#29363a", "#415458", "#596f76", "#718a94", "#89a5b2", "#a1c0d0", "#b9dbee"] },
+      "danger": { "role": "tertiary", "displayName": "Danger", "canonical": "#9a3026", "tonalRamp": ["#1c1615", "#382927", "#543c39", "#704f4b", "#8c625d", "#a8756f", "#c48881", "#e09b93"] },
+      "danger-wash": { "role": "neutral", "displayName": "Danger Wash", "canonical": "#f9ecea", "tonalRamp": ["#1c1615", "#38302f", "#544a49", "#706463", "#8c7e7d", "#a89897", "#c4b2b1", "#e0cccb"] },
+      "masthead-rule": { "role": "neutral", "displayName": "Masthead Rule", "canonical": "#bdcace", "tonalRamp": ["#17191a", "#343738", "#505455", "#6c7071", "#888c8d", "#a5a8a9", "#c1c4c5", "#dee0e1"] },
+      "control-edge": { "role": "neutral", "displayName": "Control Edge", "canonical": "#aebdc1", "tonalRamp": ["#17191a", "#343738", "#505455", "#6c7071", "#888c8d", "#a5a8a9", "#c1c4c5", "#dee0e1"] },
+      "send-hover": { "role": "primary", "displayName": "Send Hover", "canonical": "#762715", "tonalRamp": ["#171311", "#342822", "#503d34", "#6c5245", "#886756", "#a47c67", "#c09178", "#dca689"] },
+      "transcript-mark-edge": { "role": "neutral", "displayName": "Transcript Mark Edge", "canonical": "#9aaeb4", "tonalRamp": ["#17191a", "#343738", "#505455", "#6c7071", "#888c8d", "#a5a8a9", "#c1c4c5", "#dee0e1"] },
+      "error-rule": { "role": "tertiary", "displayName": "Error Rule", "canonical": "#bd8175", "tonalRamp": ["#1c1615", "#382927", "#543c39", "#704f4b", "#8c625d", "#a8756f", "#c48881", "#e09b93"] },
+      "error-copy": { "role": "tertiary", "displayName": "Error Copy", "canonical": "#74362e", "tonalRamp": ["#1c1615", "#382927", "#543c39", "#704f4b", "#8c625d", "#a8756f", "#c48881", "#e09b93"] },
+      "selection": { "role": "secondary", "displayName": "Selection Blue", "canonical": "#275d6f", "tonalRamp": ["#121719", "#293033", "#41484b", "#596063", "#71787b", "#899093", "#a1a8ab", "#b9c0c3"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Workbook Headline", "purpose": "The primary welcome headline; concise and direct." },
+      "body": { "displayName": "Reading Text", "purpose": "Comfortable technical explanation and transcript copy." },
+      "label": { "displayName": "Index Mono", "purpose": "Sparse workbook indexing and session annotations." }
+    },
+    "shadows": [
+      { "name": "composer-anchor", "value": "0 3px 0 rgba(27, 44, 53, 0.08)", "purpose": "A small structural shadow that anchors the composer to the page." },
+      { "name": "composer-focus", "value": "0 3px 0 rgba(27, 44, 53, 0.08), 0 0 0 2px rgba(20, 92, 120, 0.12)", "purpose": "Subtle focus halo for the active composer." }
+    ],
+    "motion": [
+      { "name": "state-feedback", "value": "160ms ease-out", "purpose": "Quiet hover and focus feedback on interactive controls." },
+      { "name": "loading-pulse", "value": "1.1s ease-in-out infinite alternate", "purpose": "Minimal three-mark loading status; honor reduced-motion preferences." }
+    ],
+    "breakpoints": [
+      { "name": "narrow", "value": "720px" },
+      { "name": "compact", "value": "390px" },
+      { "name": "short-desktop", "value": "760px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Send Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The confident, square-cornered action for submitting one learning question.",
+      "html": "<button class=\"ds-send\" type=\"button\"><span>发送问题</span><svg aria-hidden=\"true\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M3.5 10h12m-5-5 5 5-5 5\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></button>",
+      "css": ".ds-send { min-width: 122px; min-height: 40px; padding: 0 13px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid var(--signal-dark); border-radius: 0; color: #fff; background: var(--signal-dark); font: 630 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; cursor: pointer; transition: background-color 160ms ease-out, border-color 160ms ease-out; } .ds-send svg { width: 17px; height: 17px; } .ds-send:hover { border-color: #762715; background: #762715; } .ds-send:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; } .ds-send:active { transform: translateY(1px); }"
+    },
+    {
+      "name": "Retry Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "A quiet outlined recovery action that becomes more prominent on hover.",
+      "html": "<button class=\"ds-retry\" type=\"button\">重试</button>",
+      "css": ".ds-retry { min-height: 36px; padding: 0 12px; border: 1px solid var(--danger); border-radius: 0; color: var(--danger); background: var(--paper); font: 400 12px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; cursor: pointer; transition: color 160ms ease-out, background-color 160ms ease-out; } .ds-retry:hover { color: #fff; background: var(--danger); } .ds-retry:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }"
+    },
+    {
+      "name": "Question Composer",
+      "kind": "input",
+      "refersTo": "input-composer",
+      "description": "Borderless multiline question field inside the single anchored paper surface.",
+      "html": "<form class=\"ds-composer\"><label class=\"ds-sr\" for=\"ds-question\">输入你的学习问题</label><textarea id=\"ds-question\" placeholder=\"问一个问题，开始拆解……\"></textarea><div class=\"ds-tools\"><span>Enter 发送 · Shift + Enter 换行</span><button type=\"button\">发送问题</button></div></form>",
+      "css": ".ds-composer { padding: 5px 7px 7px 18px; border: 1px solid #aebdc1; border-radius: 0; background: var(--paper); box-shadow: 0 3px 0 rgba(27, 44, 53, 0.08); transition: border-color 160ms ease-out, box-shadow 160ms ease-out; } .ds-composer:focus-within { border-color: var(--focus); box-shadow: 0 3px 0 rgba(27, 44, 53, 0.08), 0 0 0 2px rgba(20, 92, 120, 0.12); } .ds-composer textarea { width: 100%; min-height: 58px; padding: 12px 8px 8px 0; resize: vertical; border: 0; border-radius: 0; color: var(--ink); background: transparent; font: 400 15px/1.55 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; } .ds-composer textarea:focus-visible { outline: none; } .ds-tools { min-height: 43px; display: flex; justify-content: space-between; align-items: center; gap: 16px; color: var(--ink-muted); font: 400 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; } .ds-tools button { min-height: 40px; padding: 0 13px; border: 1px solid var(--signal-dark); border-radius: 0; color: #fff; background: var(--signal-dark); font: 630 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; } .ds-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }"
+    },
+    {
+      "name": "Numbered Prompt Suggestion",
+      "kind": "custom",
+      "description": "A ruled workbook row that fills the composer with a suggested starting question.",
+      "html": "<button class=\"ds-suggestion\" type=\"button\"><span class=\"ds-number\">01</span><span>Spring AI 的 ChatClient 和 ChatModel 有什么区别？</span><span class=\"ds-arrow\" aria-hidden=\"true\">↗</span></button>",
+      "css": ".ds-suggestion { width: 100%; min-height: 43px; padding: 8px 2px; display: grid; grid-template-columns: 32px minmax(0, 1fr) 20px; align-items: center; gap: 10px; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; color: var(--ink-soft); background: transparent; text-align: left; font: 400 13px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; cursor: pointer; transition: background-color 160ms ease-out; } .ds-suggestion:hover { background: rgba(255, 255, 255, 0.66); } .ds-suggestion:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; } .ds-number, .ds-arrow { color: var(--signal-dark); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 10px; } .ds-arrow { text-align: right; }"
+    },
+    {
+      "name": "Indexed Transcript Note",
+      "kind": "custom",
+      "description": "The signature Q&A note row, clearly separating role metadata from readable answer text.",
+      "html": "<article class=\"ds-entry\"><div class=\"ds-label\"><span class=\"ds-mark\">答</span><span>学习教练</span></div><p class=\"ds-content\">先从它们在调用链中的职责说起，再用一个小例子对照。</p></article>",
+      "css": ".ds-entry { display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: 20px; padding: 21px 0 25px; border-bottom: 1px solid var(--rule); } .ds-label { display: flex; align-items: flex-start; gap: 8px; color: var(--ink-muted); font: 400 11px/24px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; } .ds-mark { width: 24px; height: 24px; flex: 0 0 24px; display: grid; place-items: center; border: 1px solid #9aaeb4; color: var(--ink); background: var(--paper); font-size: 11px; font-weight: 650; } .ds-content { max-width: 72ch; margin: 0; color: var(--ink); font: 400 15px/1.8 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; white-space: pre-wrap; overflow-wrap: anywhere; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Engineer's Study Workbook",
+    "overview": "The interface should feel like a calm, well-kept technical workbook: a cool instrument-paper canvas, dark readable ink, fine rules, and sparse signal-orange index marks. It treats an answer as a field note worth understanding, not a generic chat bubble. System sans-serif typography keeps Chinese and technical vocabulary practical and legible; square controls and restrained geometry preserve the feeling of a working tool.\n\nThe page is an independent, temporary study session. Its visual story is deliberately honest: ask one question, read a clear explanation, and try another; a refresh clears the page. There is no fabricated conversation history, persistent notebook, or implied agent capability.",
+    "keyCharacteristics": ["Cool paper, dark ink, and a restrained signal-orange accent.", "Fine rules and editorial indexing instead of ornamental panels.", "Direct, readable hierarchy with a firmly anchored composer.", "Temporary question-and-answer notes; no fake history or persistence."],
+    "rules": [
+      { "name": "The Signal-Not-Fill Rule", "body": "The warm accent is an index and action signal, not a large decorative color field; reserve it for small marks, emphasized text, and the primary action.", "section": "colors" },
+      { "name": "The Flat-By-Default Rule", "body": "Keep the reading canvas flat; use borders and tonal contrast for structure, with only the composer receiving a small anchoring shadow.", "section": "elevation" }
+    ],
+    "dos": ["Do use the cool paper, dark ink, and signal-orange hierarchy for study surfaces.", "Do preserve a single reading column and keep the composer anchored beneath the conversation.", "Do use generous body leading and keep answer text to a readable measure.", "Do keep notes temporary and clearly communicate that refresh clears the current page.", "Do preserve keyboard focus visibility, disabled/error states, and reduced-motion support.", "Do keep the layout single-column and touch-friendly at narrow viewport widths."],
+    "donts": ["Don't add a fake chat history, persistent sidebar, or dashboard navigation to this phase-one surface.", "Don't imply persistence, RAG, tool use, or agent workflows that are not implemented.", "Don't store or expose model credentials in the frontend.", "Don't turn the orange accent into a large decorative background or add ornamental card stacks.", "Don't introduce rounded-pill controls or generic chat bubbles that contradict the workbook language."]
+  }
+}
