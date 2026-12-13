@@ -1,4 +1,5 @@
-import { lazy, Suspense, useLayoutEffect, useRef } from 'react'
+import { lazy, Suspense, useCallback, useLayoutEffect, useRef } from 'react'
+import type { RefObject } from 'react'
 import { ArrowClockwise } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import type { ChatTurn } from '../types'
@@ -8,12 +9,26 @@ const MarkdownAnswer = lazy(() => import('./MarkdownAnswer'))
 interface TranscriptProps {
   turns: ChatTurn[]
   onRetry: (question: string) => void
+  onScrollStateChange: (show: boolean) => void
+  scrollToBottomRef: RefObject<(() => void) | null>
 }
 
-export function Transcript({ turns, onRetry }: TranscriptProps) {
+export function Transcript({ turns, onRetry, onScrollStateChange, scrollToBottomRef }: TranscriptProps) {
   const viewport = useRef<HTMLDivElement>(null)
   const notes = useRef<HTMLDivElement>(null)
   const following = useRef(true)
+  const scrollToBottom = useCallback(() => {
+    const container = viewport.current
+    if (!container) return
+    container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' })
+    following.current = true
+    onScrollStateChange(false)
+  }, [onScrollStateChange])
+
+  useLayoutEffect(() => {
+    scrollToBottomRef.current = scrollToBottom
+    return () => { scrollToBottomRef.current = null }
+  }, [scrollToBottom, scrollToBottomRef])
 
   useLayoutEffect(() => {
     const container = viewport.current!
@@ -32,16 +47,15 @@ export function Transcript({ turns, onRetry }: TranscriptProps) {
       ref={viewport}
       tabIndex={0}
       onScroll={({ currentTarget }) => {
-        following.current = currentTarget.scrollHeight - currentTarget.scrollTop - currentTarget.clientHeight <= 4
+        const atBottom = currentTarget.scrollHeight - currentTarget.scrollTop - currentTarget.clientHeight <= 24
+        following.current = atBottom
+        onScrollStateChange(!atBottom)
       }}
     >
       <div ref={notes}>
         {turns.map(({ id, question, answer, status, error }, index) => (
           <div key={id}>
             <article className="transcript-entry user">
-              <div className="entry-label">
-                <span className="entry-mark" aria-hidden="true">问</span>你的问题
-              </div>
               <p className="entry-content">{question}</p>
             </article>
             <article className="transcript-entry assistant">
@@ -56,10 +70,10 @@ export function Transcript({ turns, onRetry }: TranscriptProps) {
                     </Suspense>
                   </div>
                 )}
-                {status === 'streaming' && (
+                {status === 'streaming' && !answer && (
                   <div className="thinking-state" role="status">
                     <span className="thinking-mark" aria-hidden="true"><i /><i /><i /></span>
-                    {answer ? '正在生成回答' : '正在整理思路'}
+                    正在思考
                   </div>
                 )}
                 {(error || status === 'stopped') && (

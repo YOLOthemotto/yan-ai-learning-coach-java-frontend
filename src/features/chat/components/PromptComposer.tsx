@@ -40,7 +40,7 @@ export function PromptComposer({ value, busy, onChange, onSubmit, onStop, textar
   }
 
   return (
-    <Card className="composer-card">
+    <Card className={`composer-card${busy ? ' is-generating' : ''}`}>
       <form className="composer" onSubmit={handleSubmit}>
         <label className="sr-only" htmlFor="chat-prompt">输入你的学习问题</label>
         <CardContent className="composer-content">

@@ -36,3 +36,10 @@ npm run preview
 浏览器通过 `fetch` 向 `POST /api/v1/chat/stream` 发送 JSON `{"message":"问题"}`，请求头 `Accept` 包含 `text/event-stream` 和 `application/problem+json`。代理应关闭 SSE 响应缓冲，确保增量及时送达。
 
 HTTP 非成功响应按 ProblemDetail 读取 `detail`、`requestId` 和 `code`。成功流按 UTF-8 解码并按 SSE 空行分帧，依次接收 `message_start`（`requestId`）、`message_delta`（`content`）和 `message_completed`（`finishReason` 为 `stop`）。`message_error` 携带错误信息并终止本次回答。缺少结束事件的断流会提示回答不完整。
+
+## 阶段三 · 会话历史
+
+- 点击「新建会话」只在前端切换到空白草稿，不会立即写入数据库；首次发送问题时才创建持久化会话，并自动选中该会话。
+- 发送失败且会话创建失败时，问题会保留在输入框中，便于重试；取消草稿或切换已有会话不会产生空的会话历史记录。
+- 已有会话支持重命名、删除、分页加载和在侧栏切换；删除前会提示 Spring AI 上下文无法恢复。业务会话标记为已删除，消息记录仍留在数据库。
+- 普通 JSON 接口使用 `{ code, data, message }` 统一响应；HTTP 错误继续使用 `ProblemDetail`，读取 `detail`、`requestId` 和业务 `code`。SSE 保持独立事件格式。

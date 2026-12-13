@@ -27,10 +27,14 @@ export async function streamChatMessage(
   message: string,
   signal: AbortSignal,
   onDelta: (content: string) => void,
+  conversationId?: string,
 ) {
   let response: Response
+  const endpoint = conversationId
+    ? `/v1/conversations/${encodeURIComponent(conversationId)}/messages/stream`
+    : '/v1/chat/stream'
   try {
-    response = await fetch(`${apiBaseUrl}/v1/chat/stream`, {
+    response = await fetch(`${apiBaseUrl}${endpoint}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
