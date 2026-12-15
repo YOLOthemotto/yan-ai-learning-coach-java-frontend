@@ -36,6 +36,16 @@ test('POST 仅发送当前问题，逐字节拆分 UTF-8、多行 data 和 CRLF/
   assert.match(init.headers.Accept, /application\/problem\+json/)
 })
 
+test('会话每轮独立选择教练模式，跟随默认时省略 mode', async (t) => {
+  const fetch = t.mock.method(globalThis, 'fetch', async () => sse(start + delta('好') + end))
+  for (const mode of ['EXPLAIN', 'TUTOR', 'INTERVIEW', undefined]) {
+    await streamChatMessage('接口', new AbortController().signal, () => {}, '123', mode)
+    const [url, init] = fetch.mock.calls.at(-1).arguments
+    assert.equal(url, '/api/v1/conversations/123/messages/stream')
+    assert.deepEqual(JSON.parse(init.body), mode ? { message: '接口', mode } : { message: '接口' })
+  }
+})
+
 test('保留 HTTP ProblemDetail 和流中异常的错误信息，错误后忽略剩余事件', async (t) => {
   const problem = { detail: 'AI 服务暂时无法完成回答，请稍后重试。', code: 50200, requestId: 'r1' }
   const results = [

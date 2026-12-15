@@ -33,13 +33,15 @@ npm run preview
 - 回答逐步显示。向上滚动可暂停自动跟随，回到底部后恢复。点击「停止生成」保留已显示的内容。最近一次回答停止或失败后可点击「重试」，重新发送同一问题并替换该次回答。
 - 回答支持 Markdown、GFM 表格及带语言标记的代码高亮。原始 HTML 和图片不会渲染，仅允许 HTTP(S) 链接。
 
-浏览器通过 `fetch` 向 `POST /api/v1/chat/stream` 发送 JSON `{"message":"问题"}`，请求头 `Accept` 包含 `text/event-stream` 和 `application/problem+json`。代理应关闭 SSE 响应缓冲，确保增量及时送达。
+聊天页面通过 `fetch` 向 `POST /api/v1/conversations/{id}/messages/stream` 发送 JSON。输入框左下角可选择概念讲解、循序辅导或模拟面试，例如 `{"message":"接口是什么","mode":"TUTOR"}`。选择“跟随默认”时省略 `mode`。切换会话和重试沿用当前选择，刷新页面恢复默认。无会话的演示接口为 `POST /api/v1/chat/stream`。请求头 `Accept` 包含 `text/event-stream` 和 `application/problem+json`。代理应关闭 SSE 响应缓冲，确保增量及时送达。
 
 HTTP 非成功响应按 ProblemDetail 读取 `detail`、`requestId` 和 `code`。成功流按 UTF-8 解码并按 SSE 空行分帧，依次接收 `message_start`（`requestId`）、`message_delta`（`content`）和 `message_completed`（`finishReason` 为 `stop`）。`message_error` 携带错误信息并终止本次回答。缺少结束事件的断流会提示回答不完整。
+
+体验教练模式时，可以分别新建三个会话，选择不同模式并发送同一个问题「在订单系统里，订单列表经常按用户 ID 查询，再按下单时间倒序排列。MySQL 索引该怎么设计？」概念讲解应先解释联合索引设计，循序辅导应先给一个容易验证的提示，模拟面试应先让你说自己的方案。实际回答措辞由模型生成。回答面试题后可在原会话继续追问，观察模型怎样利用刚才的答案。
 
 ## 阶段三 · 会话历史
 
 - 点击「新建会话」只在前端切换到空白草稿，不会立即写入数据库；首次发送问题时才创建持久化会话，并自动选中该会话。
 - 发送失败且会话创建失败时，问题会保留在输入框中，便于重试；取消草稿或切换已有会话不会产生空的会话历史记录。
-- 已有会话支持重命名、删除、分页加载和在侧栏切换；删除前会提示 Spring AI 上下文无法恢复。业务会话标记为已删除，消息记录仍留在数据库。
+- 会话行右侧的「⋯」菜单提供重命名和删除操作。删除前会提示 Spring AI 上下文无法恢复。业务会话标记为已删除，消息记录仍留在数据库。侧栏支持切换会话和分页加载。
 - 普通 JSON 接口使用 `{ code, data, message }` 统一响应；HTTP 错误继续使用 `ProblemDetail`，读取 `detail`、`requestId` 和业务 `code`。SSE 保持独立事件格式。

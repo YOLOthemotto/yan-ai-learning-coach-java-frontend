@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react'
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { ArrowDown, BookOpenText, BracketsCurly, Brain, Check, ChatCircleText, PencilSimple, Plus, Sparkle, Trash, X } from '@phosphor-icons/react'
+import { ArrowDown, BookOpenText, BracketsCurly, Brain, Check, ChatCircleText, DotsThree, PencilSimple, Plus, Sparkle, Trash, X } from '@phosphor-icons/react'
+import { DropdownMenu } from 'radix-ui'
 import { useChat } from '../useChat'
+import type { CoachMode } from '../types'
 import { Button } from '@/components/ui/button'
 import { Transcript } from './Transcript'
 import { PromptComposer } from './PromptComposer'
@@ -16,6 +18,7 @@ const suggestedQuestions = [
 
 export function ChatWorkspace() {
   const [draft, setDraft] = useState('')
+  const [mode, setMode] = useState<CoachMode>()
   const [showScrollButton, setShowScrollButton] = useState(false)
   const [conversationId, setConversationId] = useState<string | null>(null)
   const [isNewConversation, setIsNewConversation] = useState(false)
@@ -40,7 +43,7 @@ export function ChatWorkspace() {
   })
   const conversations = conversationPages?.pages.flatMap((page) => page.items) ?? []
   const activeConversationId = isNewConversation ? null : conversationId ?? conversations[0]?.id ?? null
-  const { turns, ask, busy, stop } = useChat(activeConversationId)
+  const { turns, ask, busy, stop } = useChat(activeConversationId, mode)
   const createMutation = useMutation({
     mutationFn: createConversation,
     onSuccess: (conversation) => {
@@ -175,16 +178,37 @@ export function ChatWorkspace() {
                       <ChatCircleText aria-hidden="true" />
                       <span>{conversation.title}</span>
                     </button>
-                    <button className="conversation-action" type="button" aria-label={`重命名：${conversation.title}`}
-                      disabled={busy} onClick={() => beginRename(conversation.id, conversation.title)}>
-                      <PencilSimple aria-hidden="true" /></button>
-                    <button className="conversation-action" type="button" aria-label={`删除：${conversation.title}`}
-                      disabled={busy || deleteMutation.isPending}
-                      onClick={() => {
-                        deleteMutation.reset()
-                        setConversationToDelete(conversation)
-                      }}>
-                      <Trash aria-hidden="true" /></button>
+                    <DropdownMenu.Root modal={false}>
+                      <DropdownMenu.Trigger className="conversation-action conversation-menu-trigger"
+                        aria-label={`更多会话操作：${conversation.title}`} disabled={busy}>
+                        <DotsThree aria-hidden="true" weight="bold" />
+                      </DropdownMenu.Trigger>
+                      <DropdownMenu.Portal>
+                        <DropdownMenu.Content
+                          className="conversation-menu"
+                          aria-label="会话操作"
+                          align="end"
+                          sideOffset={4}
+                          collisionPadding={8}
+                          onCloseAutoFocus={(event) => {
+                            if (conversationToDelete || editingConversationId === conversation.id) event.preventDefault()
+                          }}
+                        >
+                          <DropdownMenu.Item className="conversation-menu-item" disabled={busy}
+                            onSelect={() => beginRename(conversation.id, conversation.title)}>
+                            <PencilSimple aria-hidden="true" />重命名
+                          </DropdownMenu.Item>
+                          <DropdownMenu.Item className="conversation-menu-item conversation-menu-delete"
+                            disabled={busy || deleteMutation.isPending}
+                            onSelect={() => {
+                              deleteMutation.reset()
+                              setConversationToDelete(conversation)
+                            }}>
+                            <Trash aria-hidden="true" />删除
+                          </DropdownMenu.Item>
+                        </DropdownMenu.Content>
+                      </DropdownMenu.Portal>
+                    </DropdownMenu.Root>
                   </>
                 )}
               </div>
@@ -244,6 +268,9 @@ export function ChatWorkspace() {
         <div className="composer-dock">
           <PromptComposer
             value={draft}
+            mode={mode}
+            onModeChange={setMode}
+            creating={createMutation.isPending}
             busy={busy}
             onChange={setDraft}
             onSubmit={submitQuestion}

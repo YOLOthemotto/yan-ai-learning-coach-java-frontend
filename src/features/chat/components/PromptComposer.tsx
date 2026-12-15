@@ -1,20 +1,42 @@
 import { useLayoutEffect } from 'react'
 import type { FormEvent, KeyboardEvent, RefObject } from 'react'
-import { ArrowUp, Stop } from '@phosphor-icons/react'
+import { ArrowUp, BookOpenText, CaretDown, Check, ListChecks, SlidersHorizontal, Stop, Student } from '@phosphor-icons/react'
+import { Select } from 'radix-ui'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Textarea } from '@/components/ui/textarea'
+import type { CoachMode } from '../types'
+
+const defaultMode = {
+  value: 'default',
+  label: '跟随默认',
+  description: '使用服务端当前设置',
+  hint: '问一个问题，开始拆解……',
+  Icon: SlidersHorizontal,
+} as const
+
+const modes = [
+  { value: 'EXPLAIN', label: '概念讲解', description: '先讲结论，再举例', hint: '想弄懂哪个概念？', Icon: BookOpenText },
+  { value: 'TUTOR', label: '循序辅导', description: '给一个提示，带你往下做', hint: '说说你试过的方法，卡在哪一步？', Icon: ListChecks },
+  { value: 'INTERVIEW', label: '模拟面试', description: '先考一道题，再根据回答追问', hint: '想练习哪个岗位或技术主题？', Icon: Student },
+] satisfies { value: CoachMode; label: string; description: string; hint: string; Icon: typeof BookOpenText }[]
 
 interface PromptComposerProps {
   value: string
   busy: boolean
+  creating: boolean
+  mode: CoachMode | undefined
+  onModeChange: (mode: CoachMode | undefined) => void
   onChange: (value: string) => void
   onSubmit: () => void
   onStop: () => void
   textareaRef: RefObject<HTMLTextAreaElement | null>
 }
 
-export function PromptComposer({ value, busy, onChange, onSubmit, onStop, textareaRef }: PromptComposerProps) {
+export function PromptComposer({
+  value, busy, creating, mode, onModeChange, onChange, onSubmit, onStop, textareaRef,
+}: PromptComposerProps) {
+  const selectedMode = modes.find((item) => item.value === mode) ?? defaultMode
   useLayoutEffect(() => {
     const textarea = textareaRef.current
     if (!textarea) return
@@ -53,12 +75,39 @@ export function PromptComposer({ value, busy, onChange, onSubmit, onStop, textar
             value={value}
             onChange={(event) => onChange(event.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder={busy ? '正在回答当前问题……' : '问一个问题，开始拆解……'}
+            placeholder={busy ? '正在回答当前问题……' : selectedMode.hint}
             disabled={busy}
             aria-describedby="composer-hint"
             className="composer-textarea"
           />
           <div className="composer-tools">
+            <Select.Root
+              value={selectedMode.value}
+              disabled={busy || creating}
+              onValueChange={(value) => onModeChange(modes.find((item) => item.value === value)?.value)}
+            >
+              <Select.Trigger className="coach-mode" aria-label={`教练模式：${selectedMode.label}`} data-explicit={mode !== undefined}>
+                <selectedMode.Icon aria-hidden="true" size={16} />
+                <Select.Value />
+                <Select.Icon asChild><CaretDown aria-hidden="true" size={11} /></Select.Icon>
+              </Select.Trigger>
+              <Select.Portal>
+                <Select.Content className="coach-mode-menu" position="popper" side="top" align="start" sideOffset={8} collisionPadding={12}>
+                  <Select.Viewport>
+                    {[defaultMode, ...modes].map(({ value, label, description, Icon }) => (
+                      <Select.Item key={value} value={value} className="coach-mode-option" textValue={label}>
+                        <Icon className="coach-mode-option-icon" aria-hidden="true" size={18} />
+                        <div className="coach-mode-option-copy">
+                          <Select.ItemText>{label}</Select.ItemText>
+                          <span className="coach-mode-option-description">{description}</span>
+                        </div>
+                        <Select.ItemIndicator asChild><Check aria-hidden="true" size={15} weight="bold" /></Select.ItemIndicator>
+                      </Select.Item>
+                    ))}
+                  </Select.Viewport>
+                </Select.Content>
+              </Select.Portal>
+            </Select.Root>
             <span id="composer-hint">Enter 发送 · Shift + Enter 换行</span>
             {busy ? (
               <Button className="send-button stop-button" key="stop" type="button" onClick={onStop}>

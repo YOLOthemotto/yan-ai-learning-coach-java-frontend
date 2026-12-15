@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ChatApiError, streamChatMessage } from './api/chatApi'
 import { getConversation } from '@/features/conversations/api/conversationApi'
-import type { ChatTurn } from './types'
+import type { ChatTurn, CoachMode } from './types'
 
 function toTurns(messages: Awaited<ReturnType<typeof getConversation>>['messages']): ChatTurn[] {
   const turns: ChatTurn[] = []
@@ -23,7 +23,7 @@ function toTurns(messages: Awaited<ReturnType<typeof getConversation>>['messages
   return turns
 }
 
-export function useChat(conversationId: string | null) {
+export function useChat(conversationId: string | null, mode?: CoachMode) {
   const [turns, setTurns] = useState<ChatTurn[]>([])
   const active = useRef<AbortController | null>(null)
   const activeConversation = useRef(conversationId)
@@ -74,7 +74,7 @@ export function useChat(conversationId: string | null) {
           frame = undefined
           update('streaming')
         })
-      }, targetConversationId)
+      }, targetConversationId, mode)
       update('completed')
     } catch (cause) {
       update('failed', cause instanceof ChatApiError ? cause : new ChatApiError('接收回答失败，请重试。'))

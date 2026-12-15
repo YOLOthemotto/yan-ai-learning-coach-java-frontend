@@ -1,4 +1,5 @@
 import { EventSourceParserStream } from 'eventsource-parser/stream'
+import type { CoachMode } from '../types'
 
 const apiBaseUrl = (import.meta.env?.VITE_API_BASE_URL || '/api').replace(/\/$/, '')
 
@@ -28,6 +29,7 @@ export async function streamChatMessage(
   signal: AbortSignal,
   onDelta: (content: string) => void,
   conversationId?: string,
+  mode?: CoachMode,
 ) {
   let response: Response
   const endpoint = conversationId
@@ -40,7 +42,7 @@ export async function streamChatMessage(
         'Content-Type': 'application/json',
         Accept: 'text/event-stream, application/problem+json',
       },
-      body: JSON.stringify({ message }),
+      body: JSON.stringify({ message, mode }),
       signal,
     })
   } catch {
