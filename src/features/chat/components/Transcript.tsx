@@ -2,28 +2,35 @@ import { lazy, Suspense, useCallback, useLayoutEffect, useRef } from 'react'
 import type { RefObject } from 'react'
 import { ArrowClockwise } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
+import { createScrollFollow } from '../scrollFollow'
 import type { ChatTurn } from '../types'
 
 const MarkdownAnswer = lazy(() => import('./MarkdownAnswer'))
 
 interface TranscriptProps {
+  sendCount: number
   turns: ChatTurn[]
   onRetry: (question: string) => void
   onScrollStateChange: (show: boolean) => void
   scrollToBottomRef: RefObject<(() => void) | null>
 }
 
-export function Transcript({ turns, onRetry, onScrollStateChange, scrollToBottomRef }: TranscriptProps) {
+export function Transcript({ sendCount, turns, onRetry, onScrollStateChange, scrollToBottomRef }: TranscriptProps) {
   const viewport = useRef<HTMLDivElement>(null)
   const notes = useRef<HTMLDivElement>(null)
-  const following = useRef(true)
+  const follow = useRef(createScrollFollow())
   const scrollToBottom = useCallback(() => {
     const container = viewport.current
     if (!container) return
-    container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' })
-    following.current = true
+    follow.current.sync(container, true)
     onScrollStateChange(false)
   }, [onScrollStateChange])
+
+  useLayoutEffect(scrollToBottom, [scrollToBottom, sendCount])
+
+  useLayoutEffect(() => {
+    follow.current.sync(viewport.current!)
+  }, [turns])
 
   useLayoutEffect(() => {
     scrollToBottomRef.current = scrollToBottom
@@ -34,7 +41,7 @@ export function Transcript({ turns, onRetry, onScrollStateChange, scrollToBottom
     const container = viewport.current!
     // 只跟随停留在底部的读者，异步加载 Markdown 引起的高度变化也遵循这一规则。
     const observer = new ResizeObserver(() => {
-      if (following.current) container.scrollTop = container.scrollHeight
+      follow.current.sync(container)
     })
     observer.observe(notes.current!)
     observer.observe(container)
@@ -47,9 +54,7 @@ export function Transcript({ turns, onRetry, onScrollStateChange, scrollToBottom
       ref={viewport}
       tabIndex={0}
       onScroll={({ currentTarget }) => {
-        const atBottom = currentTarget.scrollHeight - currentTarget.scrollTop - currentTarget.clientHeight <= 24
-        following.current = atBottom
-        onScrollStateChange(!atBottom)
+        onScrollStateChange(!follow.current.onScroll(currentTarget))
       }}
     >
       <div ref={notes}>

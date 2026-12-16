@@ -1,3 +1,4 @@
+import type { CoachMode } from '../../chat/types'
 import { readApiResponse } from '@/lib/apiResponse'
 
 const apiBaseUrl = (import.meta.env?.VITE_API_BASE_URL || '/api').replace(/\/$/, '')
@@ -5,6 +6,8 @@ const apiBaseUrl = (import.meta.env?.VITE_API_BASE_URL || '/api').replace(/\/$/,
 export interface Conversation {
   id: string
   title: string
+  mode: CoachMode | null
+  titlePending: boolean
   status: string
   createdAt: string
   updatedAt: string
@@ -49,6 +52,12 @@ export async function createConversation(): Promise<Conversation> {
 export async function renameConversation(id: string, title: string): Promise<Conversation> {
   return readApiResponse(await fetch(`${apiBaseUrl}/v1/conversations/${encodeURIComponent(id)}`, {
     method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title }),
+  }))
+}
+
+export async function changeMode(id: string, mode?: CoachMode): Promise<Conversation> {
+  return readApiResponse(await fetch(`${apiBaseUrl}/v1/conversations/${encodeURIComponent(id)}/mode`, {
+    method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: mode ?? null }),
   }))
 }
 

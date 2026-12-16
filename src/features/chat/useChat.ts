@@ -33,6 +33,7 @@ export function useChat(conversationId: string | null, mode?: CoachMode) {
     queryFn: () => getConversation(conversationId!),
     enabled: Boolean(conversationId),
   })
+  const history = data?.messages
   const latest = turns.at(-1)
 
   useEffect(() => {
@@ -42,8 +43,8 @@ export function useChat(conversationId: string | null, mode?: CoachMode) {
       activeConversation.current = conversationId
       setTurns([])
     }
-    if (!active.current) setTurns(data ? toTurns(data.messages) : [])
-  }, [conversationId, data])
+    if (!active.current) setTurns(history ? toTurns(history) : [])
+  }, [conversationId, history])
 
   useEffect(() => () => {
     active.current?.abort()
@@ -60,6 +61,9 @@ export function useChat(conversationId: string | null, mode?: CoachMode) {
     setTurns((current) => [...(retry ? current.slice(0, -1) : current), turn])
 
     let answer = ''
+    const previewTimer = !turns.length ? setTimeout(() => {
+      void queryClient.invalidateQueries({ queryKey: ['conversations'] })
+    }, 600) : undefined
     let frame: number | undefined
     function update(status: ChatTurn['status'], error?: ChatApiError) {
       if (active.current !== controller) return
@@ -79,6 +83,7 @@ export function useChat(conversationId: string | null, mode?: CoachMode) {
     } catch (cause) {
       update('failed', cause instanceof ChatApiError ? cause : new ChatApiError('接收回答失败，请重试。'))
     } finally {
+      clearTimeout(previewTimer)
       if (frame !== undefined) cancelAnimationFrame(frame)
       if (active.current === controller) active.current = null
       void queryClient.invalidateQueries({ queryKey: ['conversation', targetConversationId] })

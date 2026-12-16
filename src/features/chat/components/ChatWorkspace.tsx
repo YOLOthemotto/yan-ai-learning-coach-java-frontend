@@ -7,7 +7,7 @@ import type { CoachMode } from '../types'
 import { Button } from '@/components/ui/button'
 import { Transcript } from './Transcript'
 import { PromptComposer } from './PromptComposer'
-import { createConversation, deleteConversation, listConversations, renameConversation } from '@/features/conversations/api/conversationApi'
+import { changeMode, createConversation, deleteConversation, listConversations, renameConversation } from '@/features/conversations/api/conversationApi'
 import type { Conversation, ConversationPage } from '@/features/conversations/api/conversationApi'
 
 const suggestedQuestions = [
@@ -18,7 +18,8 @@ const suggestedQuestions = [
 
 export function ChatWorkspace() {
   const [draft, setDraft] = useState('')
-  const [mode, setMode] = useState<CoachMode>()
+  const [draftMode, setDraftMode] = useState<CoachMode>()
+  const [sendCount, setSendCount] = useState(0)
   const [showScrollButton, setShowScrollButton] = useState(false)
   const [conversationId, setConversationId] = useState<string | null>(null)
   const [isNewConversation, setIsNewConversation] = useState(false)
@@ -39,14 +40,32 @@ export function ChatWorkspace() {
     queryKey: ['conversations'],
     queryFn: ({ pageParam }) => listConversations(pageParam),
     initialPageParam: 0,
+    refetchInterval: ({ state }) => state.data?.pages.some(page => page.items.some(item =>
+      item.titlePending && Date.now() - Date.parse(item.updatedAt) < 20000)) ? 1200 : false,
     getNextPageParam: (lastPage) => lastPage.hasMore ? lastPage.offset + lastPage.limit : undefined,
   })
   const conversations = conversationPages?.pages.flatMap((page) => page.items) ?? []
   const activeConversationId = isNewConversation ? null : conversationId ?? conversations[0]?.id ?? null
+  const modeMutation = useMutation({
+    mutationFn: ({ id, value }: { id: string; value?: CoachMode }) => changeMode(id, value),
+    onSuccess: async (saved) => {
+      await queryClient.cancelQueries({ queryKey: ['conversations'] })
+      queryClient.setQueryData(['conversations'], (pages: typeof conversationPages) => pages && ({
+        ...pages, pages: pages.pages.map(page => ({ ...page, items: page.items.map(item =>
+          item.id === saved.id ? { ...item, mode: saved.mode } : item) })),
+      }))
+      void queryClient.invalidateQueries({ queryKey: ['conversation', saved.id] })
+      void queryClient.invalidateQueries({ queryKey: ['conversations'] })
+    },
+  })
+  const selected = conversations.find(item => item.id === activeConversationId)
+  const mode = modeMutation.isPending && modeMutation.variables.id === activeConversationId
+    ? modeMutation.variables.value : activeConversationId ? selected?.mode ?? undefined : draftMode
   const { turns, ask, busy, stop } = useChat(activeConversationId, mode)
   const createMutation = useMutation({
     mutationFn: createConversation,
     onSuccess: (conversation) => {
+      setDraftMode(undefined)
       setConversationId(conversation.id)
       setIsNewConversation(false)
       setShowScrollButton(false)
@@ -88,7 +107,7 @@ export function ChatWorkspace() {
   }
 
   async function submitQuestion() {
-    if (!draft.trim() || busy || createMutation.isPending) return
+    if (!draft.trim() || busy || isLoading || createMutation.isPending || modeMutation.isPending) return
     const question = draft.trim()
     setDraft('')
     let id = activeConversationId
@@ -101,12 +120,15 @@ export function ChatWorkspace() {
         return
       }
     }
+    setConversationId(id)
+    setSendCount(count => count + 1)
     void ask(question, false, id)
   }
 
   function startNewConversation() {
     if (busy || createMutation.isPending) return
     createMutation.reset()
+    setDraftMode(undefined)
     setConversationId(null)
     setIsNewConversation(true)
     setShowScrollButton(false)
@@ -167,9 +189,10 @@ export function ChatWorkspace() {
                   </>
                 ) : (
                   <>
-                    <button className="conversation-select" type="button" disabled={busy}
+                    <button className="conversation-select" type="button" disabled={busy || createMutation.isPending}
                       aria-current={conversation.id === activeConversationId ? 'page' : undefined}
                       onClick={() => {
+                        if (conversation.id === activeConversationId) return
                         setIsNewConversation(false)
                         setConversationId(conversation.id)
                         setShowScrollButton(false)
@@ -253,8 +276,14 @@ export function ChatWorkspace() {
             </div>
           ) : (
             <Transcript
+              key={activeConversationId}
+              sendCount={sendCount}
               turns={turns}
-              onRetry={(question) => void ask(question, true)}
+              onRetry={(question) => {
+                if (modeMutation.isPending) return
+                setSendCount(count => count + 1)
+                void ask(question, true)
+              }}
               onScrollStateChange={setShowScrollButton}
               scrollToBottomRef={scrollToBottomRef}
             />
@@ -266,11 +295,15 @@ export function ChatWorkspace() {
         )}
 
         <div className="composer-dock">
+          {modeMutation.isError && modeMutation.variables.id === activeConversationId && (
+            <p role="alert">模式保存失败，请重新选择。</p>
+          )}
           <PromptComposer
             value={draft}
             mode={mode}
-            onModeChange={setMode}
-            creating={createMutation.isPending}
+            onModeChange={value => activeConversationId
+              ? modeMutation.mutate({ id: activeConversationId, value }) : setDraftMode(value)}
+            creating={isLoading || createMutation.isPending || modeMutation.isPending}
             busy={busy}
             onChange={setDraft}
             onSubmit={submitQuestion}

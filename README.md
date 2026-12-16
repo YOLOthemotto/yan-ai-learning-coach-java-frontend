@@ -33,7 +33,9 @@ npm run preview
 - 回答逐步显示。向上滚动可暂停自动跟随，回到底部后恢复。点击「停止生成」保留已显示的内容。最近一次回答停止或失败后可点击「重试」，重新发送同一问题并替换该次回答。
 - 回答支持 Markdown、GFM 表格及带语言标记的代码高亮。原始 HTML 和图片不会渲染，仅允许 HTTP(S) 链接。
 
-聊天页面通过 `fetch` 向 `POST /api/v1/conversations/{id}/messages/stream` 发送 JSON。输入框左下角可选择概念讲解、循序辅导或模拟面试，例如 `{"message":"接口是什么","mode":"TUTOR"}`。选择“跟随默认”时省略 `mode`。切换会话和重试沿用当前选择，刷新页面恢复默认。无会话的演示接口为 `POST /api/v1/chat/stream`。请求头 `Accept` 包含 `text/event-stream` 和 `application/problem+json`。代理应关闭 SSE 响应缓冲，确保增量及时送达。
+聊天页面通过 `fetch` 向 `POST /api/v1/conversations/{id}/messages/stream` 发送 JSON。输入框左下角可选择概念讲解、循序辅导或模拟面试，例如 `{"message":"接口是什么","mode":"TUTOR"}`。选择“跟随默认”时省略 `mode`。新会话首发保存模式，已有会话通过 PATCH /api/v1/conversations/{id}/mode 立即保存，传 {"mode":null} 恢复默认。刷新或重启后按会话恢复。无会话的演示接口为 `POST /api/v1/chat/stream`。请求头 `Accept` 包含 `text/event-stream` 和 `application/problem+json`。代理应关闭 SSE 响应缓冲，确保增量及时送达。
+
+首问先显示简短摘要，后台生成标题期间列表短暂轮询，手动改名优先。每次发送或重试立即回底；向上阅读时，重取历史和 Markdown 排版不会强制回底。
 
 HTTP 非成功响应按 ProblemDetail 读取 `detail`、`requestId` 和 `code`。成功流按 UTF-8 解码并按 SSE 空行分帧，依次接收 `message_start`（`requestId`）、`message_delta`（`content`）和 `message_completed`（`finishReason` 为 `stop`）。`message_error` 携带错误信息并终止本次回答。缺少结束事件的断流会提示回答不完整。
 

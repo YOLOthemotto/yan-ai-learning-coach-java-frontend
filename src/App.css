@@ -282,13 +282,12 @@
 }
 
 .coach-mode[data-explicit="true"] {
-  color: var(--signal-dark);
-  background: var(--signal-wash);
+  color: #455f75;
 }
 
 .coach-mode:hover:not(:disabled),
 .coach-mode[data-state="open"] {
-  background: var(--canvas);
+  color: #234867;
 }
 
 .coach-mode:focus-visible {
@@ -325,8 +324,8 @@
 }
 
 .coach-mode-option[data-state="checked"] {
-  color: var(--signal-dark);
-  background: var(--signal-wash);
+  color: #355875;
+  background: #eff5fa;
 }
 
 .coach-mode-option[data-highlighted] {
@@ -413,6 +412,8 @@
 }
 
 .transcript {
+  min-height: 0;
+  scroll-behavior: auto;
   width: 100%;
   max-width: 760px;
   margin: 0 auto;
