@@ -47,3 +47,10 @@ HTTP 非成功响应按 ProblemDetail 读取 `detail`、`requestId` 和 `code`�
 - 发送失败且会话创建失败时，问题会保留在输入框中，便于重试；取消草稿或切换已有会话不会产生空的会话历史记录。
 - 会话行右侧的「⋯」菜单提供重命名和删除操作。删除前会提示 Spring AI 上下文无法恢复。业务会话标记为已删除，消息记录仍留在数据库。侧栏支持切换会话和分页加载。
 - 普通 JSON 接口使用 `{ code, data, message }` 统一响应；HTTP 错误继续使用 `ProblemDetail`，读取 `detail`、`requestId` 和业务 `code`。SSE 保持独立事件格式。
+
+## 阶段五 · RAG 个人资料库
+
+- 页面右上角的「资料库」打开独立侧栏，可以创建知识库并上传 PDF、Markdown 或 TXT。前端只发送 multipart 文件；解析、切片、Embedding 和 pgvector 写入都在 Java 后端完成。
+- 资料库支持选择「用于当前问答」。选中后，发送给会话接口的 JSON 会额外包含 `knowledgeBaseId`。清除输入框中的资料库标签可恢复普通问答。
+- RAG 流在 `message_delta` 之前接收 `message_sources`，每条引用包含真实的文档 ID、Chunk ID、文件名、页码、章节、匹配分数和片段。回答下方可展开查看引用片段；刷新会话会从业务消息 metadata 恢复引用。
+- 删除文档会同时请求后端清理文件、Chunk 元数据和 pgvector 向量。失败状态显示后端返回的安全原因。

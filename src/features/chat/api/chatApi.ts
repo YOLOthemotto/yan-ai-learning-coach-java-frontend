@@ -1,5 +1,6 @@
 import { EventSourceParserStream } from 'eventsource-parser/stream'
 import type { CoachMode } from '../types'
+import type { KnowledgeCitation } from '@/features/knowledge/types'
 
 const apiBaseUrl = (import.meta.env?.VITE_API_BASE_URL || '/api').replace(/\/$/, '')
 
@@ -30,6 +31,8 @@ export async function streamChatMessage(
   onDelta: (content: string) => void,
   conversationId?: string,
   mode?: CoachMode,
+  knowledgeBaseId?: string,
+  onSources?: (sources: KnowledgeCitation[]) => void,
 ) {
   let response: Response
   const endpoint = conversationId
@@ -42,7 +45,7 @@ export async function streamChatMessage(
         'Content-Type': 'application/json',
         Accept: 'text/event-stream, application/problem+json',
       },
-      body: JSON.stringify({ message, mode }),
+      body: JSON.stringify({ message, mode, knowledgeBaseId }),
       signal,
     })
   } catch {
@@ -89,6 +92,12 @@ export async function streamChatMessage(
           hasContent ||= Boolean(payload.content.trim())
           onDelta(payload.content)
           break
+        case 'message_sources': {
+          if (!requestId || !('sources' in payload) || !Array.isArray(payload.sources)) throw new SyntaxError()
+          const sources = payload.sources.map((source) => parseCitation(source))
+          onSources?.(sources)
+          break
+        }
         case 'message_completed':
           if (!requestId || !('finishReason' in payload) || payload.finishReason !== 'stop') throw new SyntaxError()
           if (!hasContent) throw new ChatApiError('没有收到回答内容，请重试。', requestId)
@@ -98,6 +107,31 @@ export async function streamChatMessage(
         default:
           throw new SyntaxError()
       }
+    }
+
+    function parseCitation(payload: unknown): KnowledgeCitation {
+      if (!payload || typeof payload !== 'object') throw new SyntaxError()
+      const source = payload as Record<string, unknown>
+      const documentId = requireString(source.documentId)
+      const chunkId = requireString(source.chunkId)
+      const title = requireString(source.title)
+      const sourceName = requireString(source.sourceName)
+      const sectionTitle = requireString(source.sectionTitle)
+      const chunkIndex = requireNumber(source.chunkIndex)
+      const score = requireNumber(source.score)
+      const pageNumber = source.pageNumber === null ? null : requireNumber(source.pageNumber)
+      const snippet = requireString(source.snippet)
+      return { documentId, chunkId, title, sourceName, pageNumber, sectionTitle, chunkIndex, score, snippet }
+    }
+
+    function requireString(value: unknown): string {
+      if (typeof value !== 'string') throw new SyntaxError()
+      return value
+    }
+
+    function requireNumber(value: unknown): number {
+      if (typeof value !== 'number' || !Number.isFinite(value)) throw new SyntaxError()
+      return value
     }
   } catch (cause) {
     signal.throwIfAborted()

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { ArrowDown, BookOpenText, BracketsCurly, Brain, Check, ChatCircleText, DotsThree, PencilSimple, Plus, Sparkle, Trash, X } from '@phosphor-icons/react'
+import { ArrowDown, BookOpenText, Books, BracketsCurly, Brain, Check, ChatCircleText, DotsThree, PencilSimple, Plus, Sparkle, Trash, X } from '@phosphor-icons/react'
 import { DropdownMenu } from 'radix-ui'
 import { useChat } from '../useChat'
 import type { CoachMode } from '../types'
@@ -9,6 +9,8 @@ import { Transcript } from './Transcript'
 import { PromptComposer } from './PromptComposer'
 import { changeMode, createConversation, deleteConversation, listConversations, renameConversation } from '@/features/conversations/api/conversationApi'
 import type { Conversation, ConversationPage } from '@/features/conversations/api/conversationApi'
+import { KnowledgeLibrary } from '@/features/knowledge/components/KnowledgeLibrary'
+import type { KnowledgeBase } from '@/features/knowledge/types'
 
 const suggestedQuestions = [
   { question: 'Spring AI 的 ChatClient 和 ChatModel 有什么区别？', Icon: BookOpenText },
@@ -28,6 +30,8 @@ export function ChatWorkspace() {
   const [editingConversationId, setEditingConversationId] = useState<string | null>(null)
   const [titleDraft, setTitleDraft] = useState('')
   const composerRef = useRef<HTMLTextAreaElement>(null)
+  const [knowledgeLibraryOpen, setKnowledgeLibraryOpen] = useState(false)
+  const [selectedKnowledgeBase, setSelectedKnowledgeBase] = useState<KnowledgeBase | null>(null)
   const queryClient = useQueryClient()
   const {
     data: conversationPages,
@@ -61,7 +65,7 @@ export function ChatWorkspace() {
   const selected = conversations.find(item => item.id === activeConversationId)
   const mode = modeMutation.isPending && modeMutation.variables.id === activeConversationId
     ? modeMutation.variables.value : activeConversationId ? selected?.mode ?? undefined : draftMode
-  const { turns, ask, busy, stop } = useChat(activeConversationId, mode)
+  const { turns, ask, busy, stop } = useChat(activeConversationId, mode, selectedKnowledgeBase?.id)
   const createMutation = useMutation({
     mutationFn: createConversation,
     onSuccess: (conversation) => {
@@ -148,6 +152,15 @@ export function ChatWorkspace() {
           <span className="brand-mark" aria-hidden="true"><Sparkle weight="fill" /></span>
           <span className="brand-name">Yan <span>AI 学习教练</span></span>
         </a>
+        <button
+          className={`knowledge-library-toggle${selectedKnowledgeBase ? ' is-active' : ''}`}
+          type="button"
+          aria-expanded={knowledgeLibraryOpen}
+          onClick={() => setKnowledgeLibraryOpen((open) => !open)}
+        >
+          <Books aria-hidden="true" />
+          {selectedKnowledgeBase ? selectedKnowledgeBase.name : '资料库'}
+        </button>
       </header>
 
       <div className="app-layout">
@@ -301,6 +314,7 @@ export function ChatWorkspace() {
           <PromptComposer
             value={draft}
             mode={mode}
+            knowledgeBase={selectedKnowledgeBase}
             onModeChange={value => activeConversationId
               ? modeMutation.mutate({ id: activeConversationId, value }) : setDraftMode(value)}
             creating={isLoading || createMutation.isPending || modeMutation.isPending}
@@ -308,6 +322,7 @@ export function ChatWorkspace() {
             onChange={setDraft}
             onSubmit={submitQuestion}
             onStop={stop}
+            onClearKnowledgeBase={() => setSelectedKnowledgeBase(null)}
             textareaRef={composerRef}
           />
           {showScrollButton && (
@@ -351,6 +366,13 @@ export function ChatWorkspace() {
             </div>
           </section>
         </div>
+      )}
+      {knowledgeLibraryOpen && (
+        <KnowledgeLibrary
+          selectedKnowledgeBase={selectedKnowledgeBase}
+          onSelect={setSelectedKnowledgeBase}
+          onClose={() => setKnowledgeLibraryOpen(false)}
+        />
       )}
     </div>
   )

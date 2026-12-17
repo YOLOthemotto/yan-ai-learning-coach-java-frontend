@@ -46,6 +46,42 @@ test('会话每轮独立选择教练模式，跟随默认时省略 mode', async 
   }
 })
 
+test('知识库问答发送服务端 ID，并在正文前返回真实引用', async (t) => {
+  const citation = {
+    documentId: '77',
+    chunkId: '2133566171625025538',
+    title: 'Spring AI',
+    sourceName: 'rag.md',
+    pageNumber: 3,
+    sectionTitle: 'Vector Store',
+    chunkIndex: 1,
+    score: 0.83,
+    snippet: 'pgvector stores embeddings',
+  }
+  const fetch = t.mock.method(globalThis, 'fetch', async () =>
+    sse(start + event('sources', { sources: [citation] }) + delta('基于资料回答') + end))
+  const sources = []
+
+  await streamChatMessage(
+    'RAG 怎么检索？',
+    new AbortController().signal,
+    () => {},
+    '9',
+    'TUTOR',
+    '42',
+    (items) => sources.push(...items),
+  )
+
+  const [url, init] = fetch.mock.calls[0].arguments
+  assert.equal(url, '/api/v1/conversations/9/messages/stream')
+  assert.deepEqual(JSON.parse(init.body), {
+    message: 'RAG 怎么检索？',
+    mode: 'TUTOR',
+    knowledgeBaseId: '42',
+  })
+  assert.deepEqual(sources, [citation])
+})
+
 test('保留 HTTP ProblemDetail 和流中异常的错误信息，错误后忽略剩余事件', async (t) => {
   const problem = { detail: 'AI 服务暂时无法完成回答，请稍后重试。', code: 50200, requestId: 'r1' }
   const results = [
@@ -67,6 +103,7 @@ test('拒绝截断、乱序、损坏、无内容和非事件流响应', async (t
     sse(start + delta('部分') + end.slice(0, -1)),
     sse(delta('乱序') + end),
     sse(start + 'event: message_delta\ndata: {\n\n' + end),
+    sse(start + event('sources', { sources: [{ documentId: '77' }] }) + end),
     sse(start + delta(' ') + end),
     new Response('页面'),
   ]

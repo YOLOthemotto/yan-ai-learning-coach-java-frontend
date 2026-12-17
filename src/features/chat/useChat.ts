@@ -14,6 +14,7 @@ function toTurns(messages: Awaited<ReturnType<typeof getConversation>>['messages
       id: message.id,
       question: message.content,
       answer: answer?.content ?? '',
+      sources: answer?.sources ?? [],
       status: answer?.status === 'streaming' ? 'streaming'
         : answer?.status === 'failed' ? 'failed'
           : answer?.status === 'stopped' ? 'stopped' : 'completed',
@@ -23,7 +24,7 @@ function toTurns(messages: Awaited<ReturnType<typeof getConversation>>['messages
   return turns
 }
 
-export function useChat(conversationId: string | null, mode?: CoachMode) {
+export function useChat(conversationId: string | null, mode?: CoachMode, knowledgeBaseId?: string) {
   const [turns, setTurns] = useState<ChatTurn[]>([])
   const active = useRef<AbortController | null>(null)
   const activeConversation = useRef(conversationId)
@@ -57,17 +58,18 @@ export function useChat(conversationId: string | null, mode?: CoachMode) {
     active.current = controller
     activeConversation.current = targetConversationId
     const id = crypto.randomUUID()
-    const turn: ChatTurn = { id, question, answer: '', status: 'streaming' }
+    const turn: ChatTurn = { id, question, answer: '', status: 'streaming', sources: [] }
     setTurns((current) => [...(retry ? current.slice(0, -1) : current), turn])
 
     let answer = ''
+    let sources: ChatTurn['sources'] = []
     const previewTimer = !turns.length ? setTimeout(() => {
       void queryClient.invalidateQueries({ queryKey: ['conversations'] })
     }, 600) : undefined
     let frame: number | undefined
     function update(status: ChatTurn['status'], error?: ChatApiError) {
       if (active.current !== controller) return
-      const next = { ...turn, answer, status, error }
+      const next = { ...turn, answer, sources, status, error }
       setTurns((current) => current.at(-1)?.id === id ? [...current.slice(0, -1), next] : current)
     }
 
@@ -78,7 +80,10 @@ export function useChat(conversationId: string | null, mode?: CoachMode) {
           frame = undefined
           update('streaming')
         })
-      }, targetConversationId, mode)
+      }, targetConversationId, mode, knowledgeBaseId, (retrieved) => {
+        sources = retrieved
+        update('streaming')
+      })
       update('completed')
     } catch (cause) {
       update('failed', cause instanceof ChatApiError ? cause : new ChatApiError('接收回答失败，请重试。'))

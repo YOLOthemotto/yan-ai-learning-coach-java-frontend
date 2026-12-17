@@ -1,4 +1,5 @@
 import type { CoachMode } from '../../chat/types'
+import type { KnowledgeCitation } from '@/features/knowledge/types'
 import { readApiResponse } from '@/lib/apiResponse'
 
 const apiBaseUrl = (import.meta.env?.VITE_API_BASE_URL || '/api').replace(/\/$/, '')
@@ -20,6 +21,7 @@ export interface ConversationMessage {
   role: 'user' | 'assistant'
   content: string
   status: 'streaming' | 'completed' | 'failed' | 'stopped'
+  sources?: KnowledgeCitation[]
   createdAt: string
 }
 

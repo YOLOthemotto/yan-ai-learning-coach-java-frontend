@@ -1,11 +1,12 @@
 import { useLayoutEffect } from 'react'
 import type { FormEvent, KeyboardEvent, RefObject } from 'react'
-import { ArrowUp, BookOpenText, CaretDown, Check, ListChecks, SlidersHorizontal, Stop, Student } from '@phosphor-icons/react'
+import { ArrowUp, BookOpen, BookOpenText, CaretDown, Check, ListChecks, SlidersHorizontal, Stop, Student, X } from '@phosphor-icons/react'
 import { Select } from 'radix-ui'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Textarea } from '@/components/ui/textarea'
 import type { CoachMode } from '../types'
+import type { KnowledgeBase } from '@/features/knowledge/types'
 
 const defaultMode = {
   value: 'default',
@@ -26,15 +27,18 @@ interface PromptComposerProps {
   busy: boolean
   creating: boolean
   mode: CoachMode | undefined
+  knowledgeBase: KnowledgeBase | null
   onModeChange: (mode: CoachMode | undefined) => void
   onChange: (value: string) => void
   onSubmit: () => void
   onStop: () => void
+  onClearKnowledgeBase: () => void
   textareaRef: RefObject<HTMLTextAreaElement | null>
 }
 
 export function PromptComposer({
-  value, busy, creating, mode, onModeChange, onChange, onSubmit, onStop, textareaRef,
+  value, busy, creating, mode, knowledgeBase, onModeChange, onChange, onSubmit, onStop,
+  onClearKnowledgeBase, textareaRef,
 }: PromptComposerProps) {
   const selectedMode = modes.find((item) => item.value === mode) ?? defaultMode
   useLayoutEffect(() => {
@@ -75,39 +79,52 @@ export function PromptComposer({
             value={value}
             onChange={(event) => onChange(event.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder={busy ? '正在回答当前问题……' : selectedMode.hint}
+            placeholder={busy ? '正在回答当前问题……'
+              : knowledgeBase ? `基于“${knowledgeBase.name}”提问……` : selectedMode.hint}
             disabled={busy}
             aria-describedby="composer-hint"
             className="composer-textarea"
           />
           <div className="composer-tools">
-            <Select.Root
-              value={selectedMode.value}
-              disabled={busy || creating}
-              onValueChange={(value) => onModeChange(modes.find((item) => item.value === value)?.value)}
-            >
-              <Select.Trigger className="coach-mode" aria-label={`教练模式：${selectedMode.label}`} data-explicit={mode !== undefined}>
-                <selectedMode.Icon aria-hidden="true" size={16} />
-                <Select.Value />
-                <Select.Icon asChild><CaretDown aria-hidden="true" size={11} /></Select.Icon>
-              </Select.Trigger>
-              <Select.Portal>
-                <Select.Content className="coach-mode-menu" position="popper" side="top" align="start" sideOffset={8} collisionPadding={12}>
-                  <Select.Viewport>
-                    {[defaultMode, ...modes].map(({ value, label, description, Icon }) => (
-                      <Select.Item key={value} value={value} className="coach-mode-option" textValue={label}>
-                        <Icon className="coach-mode-option-icon" aria-hidden="true" size={18} />
-                        <div className="coach-mode-option-copy">
-                          <Select.ItemText>{label}</Select.ItemText>
-                          <span className="coach-mode-option-description">{description}</span>
-                        </div>
-                        <Select.ItemIndicator asChild><Check aria-hidden="true" size={15} weight="bold" /></Select.ItemIndicator>
-                      </Select.Item>
-                    ))}
-                  </Select.Viewport>
-                </Select.Content>
-              </Select.Portal>
-            </Select.Root>
+            <div className="composer-tool-group">
+              <Select.Root
+                value={selectedMode.value}
+                disabled={busy || creating}
+                onValueChange={(value) => onModeChange(modes.find((item) => item.value === value)?.value)}
+              >
+                <Select.Trigger className="coach-mode" aria-label={`教练模式：${selectedMode.label}`} data-explicit={mode !== undefined}>
+                  <selectedMode.Icon aria-hidden="true" size={16} />
+                  <Select.Value />
+                  <Select.Icon asChild><CaretDown aria-hidden="true" size={11} /></Select.Icon>
+                </Select.Trigger>
+                <Select.Portal>
+                  <Select.Content className="coach-mode-menu" position="popper" side="top" align="start" sideOffset={8} collisionPadding={12}>
+                    <Select.Viewport>
+                      {[defaultMode, ...modes].map(({ value, label, description, Icon }) => (
+                        <Select.Item key={value} value={value} className="coach-mode-option" textValue={label}>
+                          <Icon className="coach-mode-option-icon" aria-hidden="true" size={18} />
+                          <div className="coach-mode-option-copy">
+                            <Select.ItemText>{label}</Select.ItemText>
+                            <span className="coach-mode-option-description">{description}</span>
+                          </div>
+                          <Select.ItemIndicator asChild><Check aria-hidden="true" size={15} weight="bold" /></Select.ItemIndicator>
+                        </Select.Item>
+                      ))}
+                    </Select.Viewport>
+                  </Select.Content>
+                </Select.Portal>
+              </Select.Root>
+              {knowledgeBase && (
+                <span className="knowledge-context">
+                  <BookOpen aria-hidden="true" />
+                  <span>{knowledgeBase.name}</span>
+                  <button type="button" aria-label="取消使用资料库" disabled={busy || creating}
+                    onClick={onClearKnowledgeBase}>
+                    <X aria-hidden="true" />
+                  </button>
+                </span>
+              )}
+            </div>
             <span id="composer-hint">Enter 发送 · Shift + Enter 换行</span>
             {busy ? (
               <Button className="send-button stop-button" key="stop" type="button" onClick={onStop}>
