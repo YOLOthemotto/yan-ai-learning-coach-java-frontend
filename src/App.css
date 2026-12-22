@@ -1408,6 +1408,22 @@
   }
 }
 
+.workspace-tools {
+  min-width: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.workspace-tools button > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.workspace-tools button:first-child {
+  flex: none;
+}
+
 .knowledge-library-toggle {
   max-width: min(42vw, 300px);
   min-height: 36px;
@@ -1434,9 +1450,9 @@
 
 .knowledge-library-toggle:hover,
 .knowledge-library-toggle.is-active {
-  color: var(--signal-dark);
-  border-color: #d3b9af;
-  background: var(--signal-wash);
+  color: #202124;
+  border-color: #c7cacc;
+  background: #fff;
 }
 
 .knowledge-backdrop {
@@ -1450,9 +1466,23 @@
 }
 
 .knowledge-library {
-  width: min(100%, 660px);
+  --ink: #202124;
+  --ink-soft: #43474b;
+  --ink-muted: #62676b;
+  --paper: #fff;
+  --canvas: #f7f7f8;
+  --rule: #e5e6e8;
+  --input: #d9dbde;
+  --signal: #36393c;
+  --signal-dark: #202124;
+  --focus: #276ca2;
+  position: fixed;
+  z-index: 51;
+  inset: 0 0 0 auto;
+  width: min(100%, 710px);
   height: 100%;
   overflow-y: auto;
+  overscroll-behavior: contain;
   color: var(--ink);
   background: var(--paper);
   border-left: 1px solid var(--rule);
@@ -1460,34 +1490,90 @@
   animation: knowledge-enter 180ms ease-out;
 }
 
+.knowledge-library [data-slot="button"] {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 550;
+  cursor: pointer;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--input);
+  transition: background 120ms, border-color 120ms;
+}
+
+.knowledge-library [data-variant="ghost"] {
+  background: transparent;
+  border-color: transparent;
+}
+
+.knowledge-library [data-slot="button"]:hover:not(:disabled) {
+  background: #eff0f1;
+}
+
+.knowledge-library [data-slot="button"][data-variant="default"] {
+  color: #fff;
+  border-color: transparent;
+  background: #202124;
+}
+
+.knowledge-library [data-variant="default"]:hover:not(:disabled) {
+  background: #393b3e;
+}
+
+.knowledge-library [data-slot="button"]:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
 .knowledge-header {
   position: sticky;
   z-index: 2;
   top: 0;
-  padding: 24px 26px 18px;
+  padding: 20px 24px;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  background: rgba(251, 252, 252, 0.94);
+  background: rgb(255 255 255 / 96%);
   border-bottom: 1px solid var(--rule);
   backdrop-filter: blur(10px);
 }
 
-.knowledge-kicker {
-  color: var(--signal-dark);
-  font-size: 11px;
-  font-weight: 650;
+.knowledge-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.knowledge-heading > svg {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  color: var(--ink);
 }
 
 .knowledge-header h2 {
-  margin: 3px 0 0;
-  font-size: 23px;
+  margin: 0;
+  font-size: 20px;
   font-weight: 650;
   letter-spacing: -0.025em;
 }
 
+.knowledge-heading p {
+  margin: 3px 0 0;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.knowledge-library :is(button, input):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
 .knowledge-close,
 .knowledge-document-delete {
+  flex: none;
   width: 34px;
   height: 34px;
   display: grid;
@@ -1512,7 +1598,7 @@
 }
 
 .knowledge-create {
-  padding: 20px 26px;
+  padding: 16px 24px;
   border-bottom: 1px solid var(--rule);
 }
 
@@ -1524,28 +1610,21 @@
 }
 
 .knowledge-create form {
-  margin-top: 10px;
+  margin-top: 8px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 38px;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px;
 }
 
 .knowledge-create input {
   min-width: 0;
-  height: 38px;
+  height: 36px;
   padding: 0 11px;
   border: 1px solid var(--input);
   border-radius: 10px;
   color: var(--ink);
   background: #fff;
   font-size: 13px;
-}
-
-.knowledge-create [data-slot="button"] {
-  width: 38px;
-  min-width: 38px;
-  height: 38px;
-  padding: 0;
 }
 
 .knowledge-shelves {
@@ -1557,6 +1636,7 @@
 .knowledge-shelves > nav {
   padding: 18px 12px 24px 18px;
   border-right: 1px solid var(--rule);
+  background: var(--canvas);
 }
 
 .knowledge-base {
@@ -1591,14 +1671,14 @@
 .knowledge-base:hover,
 .knowledge-base.is-active {
   color: var(--ink);
-  background: #edf2f3;
+  background: #eaeaec;
 }
 
 .knowledge-base.is-active {
-  box-shadow: inset 3px 0 0 var(--signal);
+  font-weight: 600;
 }
 
-.knowledge-base > svg:last-child {
+.knowledge-base > .knowledge-base-check {
   width: 14px;
   color: var(--signal-dark);
 }
@@ -1618,41 +1698,50 @@
 .knowledge-content-heading p {
   margin: 5px 0 0;
   color: var(--ink-muted);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.55;
 }
 
+.knowledge-content-heading h3 {
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+.knowledge-content-heading > div {
+  min-width: 0;
+}
+
 .knowledge-content-heading [data-slot="button"] {
-  min-height: 34px;
-  padding: 0 11px;
   flex: 0 0 auto;
-  font-size: 11px;
 }
 
 .knowledge-content-heading [data-slot="button"].is-active {
   color: #245c4a;
+  border-color: transparent;
   background: #e8f2ed;
 }
 
 .knowledge-upload {
   width: 100%;
-  min-height: 88px;
+  min-height: 68px;
   margin-top: 20px;
   padding: 15px;
   display: grid;
-  place-items: center;
-  gap: 4px;
-  border: 1px dashed #9fb2b7;
-  border-radius: 14px;
+  grid-template-columns: 24px minmax(0, 1fr);
+  place-items: center start;
+  gap: 0 10px;
+  text-align: left;
+  border: 1px dashed #c2c5c9;
+  border-radius: 10px;
   color: var(--ink-soft);
-  background: rgba(240, 244, 245, 0.48);
+  background: var(--canvas);
   cursor: pointer;
 }
 
 .knowledge-upload:hover:not(:disabled) {
-  color: var(--focus);
-  border-color: var(--focus);
-  background: #f2f7f8;
+  color: var(--ink);
+  border-color: #888d91;
+  background: #f2f2f3;
 }
 
 .knowledge-upload:disabled {
@@ -1662,26 +1751,34 @@
 .knowledge-upload svg {
   width: 21px;
   height: 21px;
+  grid-row: span 2;
 }
 
 .knowledge-upload span {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
 }
 
 .knowledge-upload small {
   color: var(--ink-muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .knowledge-spinner {
   animation: spin 800ms linear infinite;
 }
 
-.knowledge-documents {
-  margin-top: 18px;
-  display: grid;
-  gap: 8px;
+.knowledge-document-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 20px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.knowledge-document-heading h4 {
+  margin: 0;
+  font-size: 13px;
 }
 
 .knowledge-document {
@@ -1691,9 +1788,7 @@
   grid-template-columns: 20px minmax(0, 1fr) 32px;
   align-items: start;
   gap: 10px;
-  border: 1px solid var(--rule);
-  border-radius: 12px;
-  background: #fff;
+  border-bottom: 1px solid var(--rule);
 }
 
 .knowledge-document > svg {
@@ -1711,7 +1806,7 @@
 
 .knowledge-document-copy strong {
   overflow: hidden;
-  font-size: 12px;
+  font-size: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1719,7 +1814,7 @@
 .knowledge-document-copy > span {
   overflow: hidden;
   color: var(--ink-muted);
-  font-size: 10px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1728,20 +1823,31 @@
 .knowledge-error {
   margin: 5px 0 0;
   color: var(--danger);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.knowledge-document-copy .knowledge-status {
+  justify-self: start;
+  max-width: 100%;
+  padding: 2px 7px;
+  border-radius: 5px;
 }
 
 .knowledge-status.status-completed {
-  color: #34705b;
+  color: #245c4a;
+  background: #e8f2ed;
 }
 
 .knowledge-status.status-processing {
-  color: #8b6717;
+  color: #735412;
+  background: #f7efd8;
 }
 
 .knowledge-status.status-failed {
   color: var(--danger);
+  background: #f8eae5;
 }
 
 .knowledge-document-delete:disabled {
@@ -1752,7 +1858,7 @@
 .knowledge-empty {
   margin: 14px 0 0;
   color: var(--ink-muted);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.6;
 }
 
@@ -1770,10 +1876,10 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  border: 1px solid #d7c2b9;
+  border: 1px solid #d9dbde;
   border-radius: 9px;
-  color: var(--signal-dark);
-  background: var(--signal-wash);
+  color: #383c40;
+  background: #f3f4f5;
   font-size: 10px;
 }
 
@@ -1803,84 +1909,12 @@
 }
 
 .knowledge-context button:hover {
-  background: rgba(157, 54, 31, 0.1);
+  background: #e3e5e7;
 }
 
 .knowledge-context button svg {
   width: 12px;
   height: 12px;
-}
-
-.answer-sources {
-  margin-top: 20px;
-  padding-top: 14px;
-  border-top: 1px solid var(--rule);
-}
-
-.answer-sources h3 {
-  margin: 0 0 10px;
-  color: var(--ink-muted);
-  font-size: 11px;
-  font-weight: 650;
-}
-
-.answer-sources ol {
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 7px;
-  list-style: none;
-}
-
-.answer-sources li {
-  padding: 10px 11px;
-  display: grid;
-  grid-template-columns: 50px minmax(0, 1fr);
-  gap: 10px;
-  border: 1px solid var(--rule);
-  border-radius: 11px;
-  background: rgba(255, 255, 255, 0.58);
-}
-
-.source-number {
-  padding-top: 1px;
-  color: var(--signal-dark);
-  font-size: 10px;
-  font-weight: 700;
-}
-
-.answer-sources strong {
-  display: block;
-  color: var(--ink);
-  font-size: 12px;
-}
-
-.answer-sources p {
-  margin: 2px 0 0;
-  color: var(--ink-muted);
-  font-size: 10px;
-  line-height: 1.45;
-}
-
-.answer-sources details {
-  margin-top: 5px;
-}
-
-.answer-sources summary {
-  color: var(--focus);
-  font-size: 10px;
-  cursor: pointer;
-}
-
-.answer-sources blockquote {
-  margin: 7px 0 0;
-  padding: 7px 9px;
-  color: var(--ink-soft);
-  background: #edf2f3;
-  border: 0;
-  border-radius: 7px;
-  font-size: 11px;
-  line-height: 1.55;
 }
 
 @keyframes knowledge-enter {
@@ -1926,7 +1960,8 @@
   }
 
   .knowledge-base {
-    min-width: 150px;
+    width: auto;
+    max-width: 230px;
     margin: 0;
     flex: 0 0 auto;
   }
@@ -1949,13 +1984,11 @@
     max-width: 30vw;
   }
 
-  .answer-sources li {
-    grid-template-columns: 44px minmax(0, 1fr);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .knowledge-library {
+  .knowledge-library,
+  .knowledge-spinner {
     animation: none;
   }
 }

@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react'
+import { lazy, Suspense, useRef, useState } from 'react'
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { ArrowDown, BookOpenText, Books, BracketsCurly, Brain, Check, ChatCircleText, DotsThree, PencilSimple, Plus, Sparkle, Trash, X } from '@phosphor-icons/react'
+import { ArrowDown, BookOpenText, Books, BracketsCurly, Brain, CalendarDots, Check, ChatCircleText, DotsThree, PencilSimple, Plus, Sparkle, Trash, X } from '@phosphor-icons/react'
 import { DropdownMenu } from 'radix-ui'
 import { useChat } from '../useChat'
 import type { CoachMode } from '../types'
@@ -11,6 +11,8 @@ import { changeMode, createConversation, deleteConversation, listConversations, 
 import type { Conversation, ConversationPage } from '@/features/conversations/api/conversationApi'
 import { KnowledgeLibrary } from '@/features/knowledge/components/KnowledgeLibrary'
 import type { KnowledgeBase } from '@/features/knowledge/types'
+
+const StudyPlanner = lazy(() => import('@/features/study/StudyPlanner'))
 
 const suggestedQuestions = [
   { question: 'Spring AI 的 ChatClient 和 ChatModel 有什么区别？', Icon: BookOpenText },
@@ -31,6 +33,9 @@ export function ChatWorkspace() {
   const [titleDraft, setTitleDraft] = useState('')
   const composerRef = useRef<HTMLTextAreaElement>(null)
   const [knowledgeLibraryOpen, setKnowledgeLibraryOpen] = useState(false)
+  const knowledgeLibraryTrigger = useRef<HTMLButtonElement>(null)
+  const [studyPlannerOpen, setStudyPlannerOpen] = useState(false)
+  const studyPlannerTrigger = useRef<HTMLButtonElement>(null)
   const [selectedKnowledgeBase, setSelectedKnowledgeBase] = useState<KnowledgeBase | null>(null)
   const queryClient = useQueryClient()
   const {
@@ -152,15 +157,24 @@ export function ChatWorkspace() {
           <span className="brand-mark" aria-hidden="true"><Sparkle weight="fill" /></span>
           <span className="brand-name">Yan <span>AI 学习教练</span></span>
         </a>
-        <button
-          className={`knowledge-library-toggle${selectedKnowledgeBase ? ' is-active' : ''}`}
-          type="button"
-          aria-expanded={knowledgeLibraryOpen}
-          onClick={() => setKnowledgeLibraryOpen((open) => !open)}
-        >
-          <Books aria-hidden="true" />
-          {selectedKnowledgeBase ? selectedKnowledgeBase.name : '资料库'}
-        </button>
+        <div className="workspace-tools">
+          <button className="knowledge-library-toggle" type="button" ref={studyPlannerTrigger}
+            aria-expanded={studyPlannerOpen} aria-haspopup="dialog" onClick={() => setStudyPlannerOpen(true)}>
+            <CalendarDots aria-hidden="true" /><span>学习计划</span>
+          </button>
+          <button
+            className={`knowledge-library-toggle${selectedKnowledgeBase ? ' is-active' : ''}`}
+            type="button"
+            ref={knowledgeLibraryTrigger}
+            aria-expanded={knowledgeLibraryOpen}
+            aria-haspopup="dialog"
+            aria-label={selectedKnowledgeBase ? `资料库：${selectedKnowledgeBase.name}` : undefined}
+            onClick={() => setKnowledgeLibraryOpen(true)}
+          >
+            <Books aria-hidden="true" />
+            <span>{selectedKnowledgeBase ? selectedKnowledgeBase.name : '资料库'}</span>
+          </button>
+        </div>
       </header>
 
       <div className="app-layout">
@@ -371,8 +385,19 @@ export function ChatWorkspace() {
         <KnowledgeLibrary
           selectedKnowledgeBase={selectedKnowledgeBase}
           onSelect={setSelectedKnowledgeBase}
-          onClose={() => setKnowledgeLibraryOpen(false)}
+          onClose={() => {
+            setKnowledgeLibraryOpen(false)
+            requestAnimationFrame(() => knowledgeLibraryTrigger.current?.focus())
+          }}
         />
+      )}
+      {studyPlannerOpen && (
+        <Suspense fallback={<p className="sr-only" role="status">正在打开学习计划…</p>}>
+          <StudyPlanner onClose={() => {
+            setStudyPlannerOpen(false)
+            requestAnimationFrame(() => studyPlannerTrigger.current?.focus())
+          }} />
+        </Suspense>
       )}
     </div>
   )

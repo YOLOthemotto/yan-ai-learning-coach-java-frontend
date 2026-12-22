@@ -121,7 +121,8 @@ export async function streamChatMessage(
       const score = requireNumber(source.score)
       const pageNumber = source.pageNumber === null ? null : requireNumber(source.pageNumber)
       const snippet = requireString(source.snippet)
-      return { documentId, chunkId, title, sourceName, pageNumber, sectionTitle, chunkIndex, score, snippet }
+      return { documentId, chunkId, title, sourceName, pageNumber, sectionTitle, chunkIndex, score, snippet,
+        ...(typeof source.sourceUrl === 'string' && { sourceUrl: source.sourceUrl }) }
     }
 
     function requireString(value: unknown): string {

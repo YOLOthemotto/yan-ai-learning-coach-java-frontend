@@ -15,9 +15,10 @@ export async function createKnowledgeBase(name: string): Promise<KnowledgeBase> 
   }))
 }
 
-export async function listKnowledgeDocuments(knowledgeBaseId: string): Promise<KnowledgeDocument[]> {
+export async function listKnowledgeDocuments(knowledgeBaseId: string, signal?: AbortSignal): Promise<KnowledgeDocument[]> {
   return readApiResponse(await fetch(
     `${apiBaseUrl}/v1/knowledge-bases/${encodeURIComponent(knowledgeBaseId)}/documents`,
+    { signal },
   ))
 }
 

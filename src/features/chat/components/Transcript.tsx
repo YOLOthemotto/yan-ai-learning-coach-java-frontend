@@ -68,42 +68,16 @@ export function Transcript({ sendCount, turns, onRetry, onScrollStateChange, scr
                 <span className="entry-mark" aria-hidden="true">答</span>学习教练
               </div>
               <div className="entry-content">
-                {answer && (
-                  <div className="markdown">
-                    <Suspense fallback={<div className="plain-answer">{answer}</div>}>
-                      <MarkdownAnswer content={answer} />
-                    </Suspense>
-                  </div>
+                {(answer || sources.length > 0) && (
+                  <Suspense fallback={<div className="plain-answer">{answer}</div>}>
+                    <MarkdownAnswer content={answer} sources={sources} />
+                  </Suspense>
                 )}
                 {status === 'streaming' && !answer && (
                   <div className="thinking-state" role="status">
                     <span className="thinking-mark" aria-hidden="true"><i /><i /><i /></span>
                     正在思考
                   </div>
-                )}
-                {sources.length > 0 && (
-                  <section className="answer-sources" aria-label="本次回答的资料来源">
-                    <h3>引用资料</h3>
-                    <ol>
-                      {sources.map((source, sourceIndex) => (
-                        <li key={source.chunkId}>
-                          <span className="source-number">资料 {sourceIndex + 1}</span>
-                          <div>
-                            <strong>{source.title}</strong>
-                            <p>
-                              {source.sourceName}
-                              {source.pageNumber !== null && ` · 第 ${source.pageNumber} 页`}
-                              {` · 切片 ${source.chunkIndex + 1} · ${(source.score * 100).toFixed(0)}% 匹配`}
-                            </p>
-                            <details>
-                              <summary>{source.sectionTitle}</summary>
-                              <blockquote>{source.snippet}</blockquote>
-                            </details>
-                          </div>
-                        </li>
-                      ))}
-                    </ol>
-                  </section>
                 )}
                 {(error || status === 'stopped') && (
                   <div className={error ? 'error-state' : 'stopped-state'}>

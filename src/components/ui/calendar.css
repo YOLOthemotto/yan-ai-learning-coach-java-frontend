@@ -1,0 +1,106 @@
+.date-popover {
+  /* 给导航、星期、快捷操作和提示留出空间，六周的月份也能完整显示。 */
+  --day-size: clamp(26px, calc((var(--radix-popover-content-available-height) - 180px) / 6), 36px);
+  z-index: 60;
+  width: min(322px, calc(100vw - 24px));
+  max-height: var(--radix-popover-content-available-height);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 14px;
+  background: white;
+  border: 1px solid #e2e4e6;
+  border-radius: 16px;
+  color: #202124;
+  box-shadow: 0 12px 38px #17212b1c, 0 2px 8px #17212b0a;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.date-popover button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  border-radius: 9px;
+  font-size: 14px;
+}
+
+.date-popover button:disabled {
+  color: #b8bbc0;
+  cursor: not-allowed;
+}
+
+.date-popover button:focus-visible {
+  outline: 2px solid #276ca2;
+  outline-offset: -2px;
+}
+
+.date-popover button:not(:disabled):hover { background: #eef0f2; }
+
+.calendar-header, .calendar-header > div, .date-presets {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.calendar-header { margin-bottom: 2px; }
+.calendar-header button { min-width: 34px; height: 34px; padding: 0 8px; font-weight: 600; }
+.calendar-header > div svg { color: #73777b; font-size: 12px; }
+.coach-calendar .rdp-month_caption { display: none; }
+.coach-calendar .rdp-month_grid { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0 3px; }
+.coach-calendar .rdp-weekday { height: 26px; color: #74797d; font-weight: 500; font-size: 12px; }
+.coach-calendar .rdp-day { padding: 0; text-align: center; }
+.coach-calendar .rdp-day_button {
+  display: flex;
+  width: var(--day-size);
+  height: var(--day-size);
+  margin: auto;
+  position: relative;
+  border-radius: 50%;
+}
+.coach-calendar .rdp-today:not(.rdp-disabled, .rdp-selected) button::after {
+  content: '';
+  position: absolute;
+  bottom: 1px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.coach-calendar .rdp-range_middle:not([data-hidden]) { background: #edf0f2; }
+.coach-calendar .rdp-range_start:not([data-hidden]):has(+ .rdp-selected:not([data-hidden])) { background: linear-gradient(to right, transparent 50%, #edf0f2 50%); }
+.coach-calendar .rdp-selected:not([data-hidden]) + .rdp-range_end:not([data-hidden]) { background: linear-gradient(to left, transparent 50%, #edf0f2 50%); }
+.coach-calendar .rdp-selected:is(:first-child, [data-hidden] + td) { border-radius: 99px 0 0 99px; }
+.coach-calendar .rdp-selected:is(:last-child, :has(+ [data-hidden])) { border-top-right-radius: 99px; border-bottom-right-radius: 99px; }
+.coach-calendar .rdp-selected:not(.rdp-range_middle) button,
+.date-popover .calendar-options button[aria-pressed="true"]:not(:disabled) {
+  background: #202124;
+  color: white;
+  font-weight: 600;
+}
+
+.calendar-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  height: calc(50px + 6 * var(--day-size));
+  padding: 10px 0;
+}
+
+.date-presets {
+  padding-top: 8px;
+  margin-top: 5px;
+  gap: 6px;
+  border-top: 1px solid #e5e6e8;
+}
+
+.date-presets button {
+  flex: 1;
+  height: 32px;
+  font-size: 13px;
+  background: #f5f5f6;
+}
+
+.date-popover p { margin-top: 6px; line-height: 18px; color: #62676b; font-size: 12px; text-align: center; }

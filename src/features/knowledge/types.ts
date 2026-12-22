@@ -24,6 +24,7 @@ export interface KnowledgeDocument {
 }
 
 export interface KnowledgeCitation {
+  sourceUrl?: string
   documentId: string
   chunkId: string
   title: string
