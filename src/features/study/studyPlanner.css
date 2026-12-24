@@ -39,6 +39,12 @@
   background: #eaeaec;
 }
 
+.study-list-plan strong {
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 500;
+}
+
 .study-list-plan small,
 .study-content p,
 .study-progress > span {
@@ -54,7 +60,13 @@
 .study-content h3 {
   margin: 0;
   font-size: 18px;
-  font-weight: 650;
+  font-weight: 560;
+  letter-spacing: -0.012em;
+}
+
+.study-confirmed > h3 {
+  font-size: 20px;
+  font-weight: 580;
 }
 
 .study-content h4 {
@@ -98,6 +110,7 @@
 }
 
 .study-content label,
+.study-action-field,
 .study-date {
   min-width: 0;
   display: grid;
@@ -106,7 +119,7 @@
   font-weight: 550;
 }
 
-.study-content :is(input, textarea, select) {
+.study-content :is(input, textarea) {
   width: 100%;
   min-width: 0;
   min-height: 40px;
@@ -117,6 +130,65 @@
   color: var(--ink);
   font-size: 14px;
   font-weight: 400;
+}
+
+.study-action-select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 11px;
+  border: 1px solid var(--input);
+  border-radius: 10px;
+  background: white;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+}
+
+.study-action-select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.study-action-select svg { color: var(--ink-muted); }
+
+.study-action-menu {
+  z-index: 60;
+  width: min(var(--radix-select-trigger-width), var(--radix-select-content-available-width));
+  max-height: var(--radix-select-content-available-height);
+  overflow: auto;
+  padding: 5px;
+  border: 1px solid #e5e6e8;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 10px 26px rgba(27, 44, 53, 0.13);
+}
+
+.study-action-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 10px;
+  border-radius: 8px;
+  color: #202124;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.study-action-option[data-state='checked'] { background: #f7f7f8; }
+
+.study-action-option[data-highlighted] {
+  outline: none;
+  background: #eef0f2;
+}
+
+.study-action-option[data-disabled] {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 
 .study-date-control {
@@ -195,7 +267,7 @@
   border-color: #94999f;
 }
 
-.study-content :is(select, textarea):focus-visible {
+.study-content textarea:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }

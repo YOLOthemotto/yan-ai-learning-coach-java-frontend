@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CalendarDots, Plus, Sparkle, X } from '@phosphor-icons/react'
-import { Dialog } from 'radix-ui'
+import { CalendarDots, CaretDown, Check, Plus, Sparkle, X } from '@phosphor-icons/react'
+import { Dialog, Select } from 'radix-ui'
 import { Button } from '@/components/ui/button'
 import { confirmStudyPlan, generateStudyDraft, getStudyPlan, listStudyPlans, recordStudyTask, saveStudyDraft } from './studyApi'
 import type { StudyDraft, StudyItem, StudyPlan, StudySummary, StudyTask, TaskAction } from './studyApi'
@@ -12,6 +12,11 @@ import './studyPlanner.css'
 
 const pageSize = 30
 const statusLabels = { PENDING: '待学习', POSTPONED: '已延期', COMPLETED: '已完成', SKIPPED: '已跳过' }
+const taskActions = [
+  { value: 'COMPLETED', label: '完成' },
+  { value: 'POSTPONED', label: '延期' },
+  { value: 'SKIPPED', label: '跳过' },
+] as const
 const blankTask = (dueDate = ''): StudyTask => ({ stage: '', title: '', dueDate, estimatedMinutes: 30, acceptance: '' })
 const emptyDraft: StudyDraft = {
   goal: { description: '', startDate: '', endDate: '' },
@@ -61,8 +66,9 @@ export default function StudyPlanner({ onClose }: { onClose: () => void }) {
           </header>
           <div className="study-layout">
             <nav aria-label="学习计划列表">
-              <Button variant="outline" onClick={() => setSelectedId(undefined)}>
-                <Plus aria-hidden="true" />新建计划
+              <Button variant="outline" disabled={selectedId === undefined} aria-current={selectedId === undefined ? 'page' : undefined}
+                onClick={() => setSelectedId(undefined)}>
+                <Plus aria-hidden="true" />{selectedId === undefined ? '正在新建' : '新建计划'}
               </Button>
               {list.isPending && <p role="status">正在读取计划…</p>}
               {list.isError && <p role="alert">{message(list.error)} <button type="button" onClick={() => void list.refetch()}>重试</button></p>}
@@ -294,6 +300,7 @@ function TaskRecordForm({ plan, item, onSaved, onCancel, reload }: {
   onCancel: () => void
   reload: () => void
 }) {
+  const actionLabelId = useId()
   const [action, setAction] = useState<TaskAction>('COMPLETED')
   const [date, setDate] = useState('')
   const [estimate, setEstimate] = useState('')
@@ -315,14 +322,31 @@ function TaskRecordForm({ plan, item, onSaved, onCancel, reload }: {
   })
   return <form onSubmit={(event) => { event.preventDefault(); if (canSave && !save.isPending) save.mutate() }}>
     <fieldset className="study-record-form" disabled={save.isPending}>
-      <label>操作<select value={action} onChange={(event) => {
-        const value = event.target.value
-        if (value === 'COMPLETED' || value === 'POSTPONED' || value === 'SKIPPED') setAction(value)
-      }}>
-        <option value="COMPLETED">完成</option>
-        <option value="POSTPONED" disabled={item.task.dueDate >= plan.goal.endDate}>延期</option>
-        <option value="SKIPPED">跳过</option>
-      </select></label>
+      <div className="study-action-field">
+        <span id={actionLabelId}>操作</span>
+        <Select.Root value={action} disabled={save.isPending} onValueChange={(value) => {
+          const next = taskActions.find((option) => option.value === value)
+          if (next) setAction(next.value)
+        }}>
+          <Select.Trigger className="study-action-select" aria-labelledby={actionLabelId}>
+            <Select.Value />
+            <Select.Icon asChild><CaretDown aria-hidden="true" size={14} /></Select.Icon>
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Content className="study-action-menu" position="popper" sideOffset={4} collisionPadding={12}>
+              <Select.Viewport>
+                {taskActions.map(({ value, label }) => (
+                  <Select.Item key={value} value={value} className="study-action-option"
+                    disabled={value === 'POSTPONED' && earliest > plan.goal.endDate}>
+                    <Select.ItemText>{label}</Select.ItemText>
+                    <Select.ItemIndicator asChild><Check aria-hidden="true" size={14} /></Select.ItemIndicator>
+                  </Select.Item>
+                ))}
+              </Select.Viewport>
+            </Select.Content>
+          </Select.Portal>
+        </Select.Root>
+      </div>
       {action === 'POSTPONED' && <div className="study-fields">
         <StudyDate label="新日期" min={earliest} max={plan.goal.endDate} value={date} onChange={setDate} />
         <label>新预计分钟数（可选）<input type="number" min={1} max={720} value={estimate}
